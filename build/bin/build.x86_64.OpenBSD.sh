@@ -49,7 +49,7 @@ case "$ARCH" in
          ;;
 
    *)    
-         echo "error : architettura non supporta" 
+         echo "error : architettura $ARCH non supporta" 
          exit 0
          ;;
 esac
@@ -67,6 +67,10 @@ echo "build null0s ($ARCH|$CFLAGS)"
 echo "clean $PATH_SOURCE (*.$ARCH.o)"
 find $PATH_SOURCE -name "*.$ARCH.o" -exec rm {} + 
 
+
+
+#================| Kernel / boot |===============
+
 #.--------.
 #| boot.s | 
 #|        '-------------------------------------.
@@ -75,10 +79,14 @@ find $PATH_SOURCE -name "*.$ARCH.o" -exec rm {} +
 #|                                              |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_BOOT/boot.$ARCH.s -> boot.$ARCH.o"
+echo "$CC $PATH_SOURCE_BOOT/boot.$ARCH.s -> .object/boot.$ARCH.o"
 $CC $AFLAGS \
    -c $PATH_SOURCE_BOOT/boot.$ARCH.s \
-   -o $PATH_SOURCE_BOOT/boot.$ARCH.o
+   -o $PATH_SOURCE_BOOT/.object/boot.$ARCH.o
+
+
+
+#==============| Kernel / Drivers |==============
 
 #.--------.
 #| io.o   |
@@ -91,10 +99,10 @@ $CC $AFLAGS \
 #| Dipendenze : nessuna.                        |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_KERNEL/drivers/base/io.c -> io.$ARCH.o"
+echo "$CC $PATH_SOURCE_KERNEL/drivers/base/io.c -> .object/io.$ARCH.o"
 $CC $CFLAGS \
    -c $PATH_SOURCE_KERNEL/drivers/base/io.c \
-   -o $PATH_SOURCE_KERNEL/drivers/base/io.$ARCH.o
+   -o $PATH_SOURCE_KERNEL/drivers/base/.object/io.$ARCH.o
 
 #.-----------------------.
 #| driver -> device_io.o |
@@ -106,14 +114,14 @@ $CC $CFLAGS \
 #| Dipendenze : io.o                            |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_KERNEL/drivers/base/device_io.c -> device_io.$ARCH.o"
+echo "$CC $PATH_SOURCE_KERNEL/drivers/base/device_io.c -> .object/device_io.$ARCH.o"
 $CC $CFLAGS \
    -c $PATH_SOURCE_KERNEL/drivers/base/device_io.c \
-   -o $PATH_SOURCE_KERNEL/drivers/base/device_io.$ARCH.o
+   -o $PATH_SOURCE_KERNEL/drivers/base/.object/device_io.$ARCH.o
 
-#.--------------------------.
-#| driver -> video/libvga.o |
-#|                          '-------------------.
+#.-----------------------.
+#| driver -> video/vga.o |
+#|                       '----------------------.
 #|                                              |
 #| Implementa il driver VGA, ossia una          |
 #| collezione di funzioni                       |
@@ -121,12 +129,48 @@ $CC $CFLAGS \
 #| Dipendenze : device_io.o                     |
 #|                                              | 
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_KERNEL/drivers/video/vga/lib/libvga.c -> libvga.$ARCH.o"
+echo "$CC $PATH_SOURCE_KERNEL/drivers/video/vga/lib/vga.c -> .object/vga.$ARCH.o"
 $CC $CFLAGS \
    -I $PATH_SOURCE_KERNEL/drivers/base \
-   -c $PATH_SOURCE_KERNEL/drivers/video/vga/libvga.c \
-   -o $PATH_SOURCE_KERNEL/drivers/video/vga/libvga.$ARCH.o
+   -c $PATH_SOURCE_KERNEL/drivers/video/vga/vga.c \
+   -o $PATH_SOURCE_KERNEL/drivers/video/vga/.object/vga.$ARCH.o
 
+#.--------------------------.
+#| driver -> keyboard/ps2.o |
+#|                          '-------------------.
+#|                                              |
+#| Implementa il driver PS2, ossia una          |
+#| collezione di funzioni                       |
+#|                                              |
+#| Dipendenze : device_io.o                     |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_KERNEL/drivers/keyboard/ps2/ps2.c -> .object/ps2.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/base \
+   -c $PATH_SOURCE_KERNEL/drivers/keyboard/ps2/ps2.c \
+   -o $PATH_SOURCE_KERNEL/drivers/keyboard/ps2/.object/ps2.$ARCH.o
+
+#.-----------------------.
+#| driver -> clock/rct.o |
+#|                       '----------------------.
+#|                                              |
+#| Implementa il driver RCT, ossia una          |
+#| collezione di funzioni per leggere e         |
+#| l'orologio hardware.                         |
+#|                                              |
+#| Dipendenze : device_io.o                     |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_KERNEL/drivers/clock/rtc/rtc.c -> .object/rtc.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/base \
+   -c $PATH_SOURCE_KERNEL/drivers/clock/rtc/rtc.c \
+   -o $PATH_SOURCE_KERNEL/drivers/clock/rtc/.object/rtc.$ARCH.o
+
+
+
+#===============| libc / ANSI C99 |==============
 
 #.-------------------.
 #| libc/ansi/ctype.c |
@@ -139,10 +183,10 @@ $CC $CFLAGS \
 #| Dipendenze : nessuna.                        |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_LIBC/ansi/ctype.c -> ctype.$ARCH.o"
+echo "$CC $PATH_SOURCE_LIBC/ansi/ctype.c -> .object/ctype.$ARCH.o"
 $CC $CFLAGS \
    -c $PATH_SOURCE_LIBC/ansi/ctype.c \
-   -o $PATH_SOURCE_LIBC/ansi/ctype.$ARCH.o
+   -o $PATH_SOURCE_LIBC/ansi/.object/ctype.$ARCH.o
 
 #.--------------------.
 #| libc/ansi/string.c |
@@ -155,10 +199,10 @@ $CC $CFLAGS \
 #| Dipendenze : nessuna.                        |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_LIBC/ansi/string.c -> string.$ARCH.o"
+echo "$CC $PATH_SOURCE_LIBC/ansi/string.c -> .object/string.$ARCH.o"
 $CC $CFLAGS \
    -c $PATH_SOURCE_LIBC/ansi/string.c \
-   -o $PATH_SOURCE_LIBC/ansi/string.$ARCH.o
+   -o $PATH_SOURCE_LIBC/ansi/.object/string.$ARCH.o
 
 #.--------------------.
 #| libc/ansi/stdlib.c |
@@ -171,10 +215,10 @@ $CC $CFLAGS \
 #| Dipendenze : nessuna.                        |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_LIBC/ansi/stdlib.c -> stdlib.$ARCH.o"
+echo "$CC $PATH_SOURCE_LIBC/ansi/stdlib.c -> .object/stdlib.$ARCH.o"
 $CC $CFLAGS \
    -c $PATH_SOURCE_LIBC/ansi/stdlib.c \
-   -o $PATH_SOURCE_LIBC/ansi/stdlib.$ARCH.o
+   -o $PATH_SOURCE_LIBC/ansi/.object/stdlib.$ARCH.o
 
 #.-------------------.
 #| libc/ansi/stdio.c |
@@ -189,29 +233,17 @@ $CC $CFLAGS \
 #|              kernel (SO multiutente)         |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_LIBC/ansi/stdio.c -> stdio.$ARCH.o"
+echo "$CC $PATH_SOURCE_LIBC/ansi/stdio.c -> .object/stdio.$ARCH.o"
 $CC $CFLAGS \
    -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_LIBC/include/ansi/ \
+   -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_LIBC/ansi/stdio.c \
-   -o $PATH_SOURCE_LIBC/ansi/stdio.$ARCH.o
+   -o $PATH_SOURCE_LIBC/ansi/.object/stdio.$ARCH.o
 
-#.--------.
-#| libc.c |
-#|        '-------------------------------------.
-#|                                              |
-#| La lib.c complessiva, sostituita da          |
-#| librerie separate.                           |
-#|                                              |
-#'----------------------------------------------'
-#echo "$CC $PATH_SOURCE_LIBC/libc.c -> libc.$ARCH.o"
-#$CC $CFLAGS \
-#   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-#   -I $PATH_SOURCE_KERNEL/libk \
-#   -I $PATH_SOURCE_LIBC/include/ansi \
-#   -I $PATH_SOURCE_LIBC/include/posix \
-#   -c $PATH_SOURCE_LIBC/libc.c \
-#   -o $PATH_SOURCE_LIBC/libc.$ARCH.o
+
+
+
+#=========| Kernel / FakeApplication |===========
 
 #.---------------------.
 #| APPLFake/GameOfLife |
@@ -226,12 +258,12 @@ $CC $CFLAGS \
 #|              libc/ansi                       |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_APPL/gameOfLife/gameOfLife.c -> gameOfLife.$ARCH.o"
+echo "$CC $PATH_SOURCE_APPL/gameOfLife/gameOfLife.c -> .object/gameOfLife.$ARCH.o"
 $CC $CFLAGS \
    -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_LIBC/include/ansi \
+   -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_APPL/gameOfLife/gameOfLife.c \
-   -o $PATH_SOURCE_APPL/gameOfLife/gameOfLife.$ARCH.o
+   -o $PATH_SOURCE_APPL/gameOfLife/.object/gameOfLife.$ARCH.o
 
 #.-------------------------.
 #| APPLFake/printIntSizeof |
@@ -245,12 +277,92 @@ $CC $CFLAGS \
 #| Dipendenze : libc/ansi                       |
 #|                                              |
 #'----------------------------------------------'
-echo "$CC $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.c -> printIntSizeof.$ARCH.o"
+echo "$CC $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.c -> .object/printIntSizeof.$ARCH.o"
 $CC $CFLAGS \
    -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_LIBC/include/ansi \
+   -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.c \
-   -o $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.$ARCH.o
+   -o $PATH_SOURCE_APPL/printIntSizeof/.object/printIntSizeof.$ARCH.o
+
+#.--------------------------------.
+#| APPLFake/printInfoMultiboot-v1 |
+#|                                '-------------.
+#|                                              |
+#| Applicazione Fake per visualizzare il        |
+#| le infomazioni passate da un boot loader     |
+#| come ad esempio GNU GRUB al null0s kernel    |
+#| previste per l'interfaccia Multiboot-v1 :    |
+#| magic e la Multiboot Information             |
+#| Structure (mbi).                             |
+#|                                              |
+#| Dipendenze : libc/ansi                       |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_APPL/printInfoMultibootv1/printInfoMultibootv1.c -> .object/printInfomultibootv1.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+   -I $PATH_SOURCE_KERNEL/include \
+   -I $PATH_SOURCE_LIBC/ansi/include \
+   -c $PATH_SOURCE_APPL/printInfoMultibootv1/printInfoMultibootv1.c \
+   -o $PATH_SOURCE_APPL/printInfoMultibootv1/.object/printInfoMultibootv1.$ARCH.o
+
+#.------------------------.
+#| APPLFake/vgaDriverTest |
+#|                        '---------------------.
+#|                                              |
+#| Applicazione Fake per effettuare il test     |
+#| delle funzioni del driver VGA.               |
+#|                                              |
+#| Dipendenze : libc/ansi                       |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_APPL/vgaDriverTest/vgaDriverTest.c -> .object/vgaDriverTest.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+   -I $PATH_SOURCE_LIBC/ansi/include \
+   -c $PATH_SOURCE_APPL/vgaDriverTest/vgaDriverTest.c \
+   -o $PATH_SOURCE_APPL/vgaDriverTest/.object/vgaDriverTest.$ARCH.o
+
+#.------------------------.
+#| APPLFake/ps2DriverTest |
+#|                        '---------------------.
+#|                                              |
+#| Applicazione Fake per effettuare il test     |
+#| delle funzioni del driver PS2.               |
+#|                                              |
+#| Dipendenze : libc/ansi                       |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_APPL/ps2DriverTest/ps2DriverTest.c -> .object/ps2DriverTest.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
+   -I $PATH_SOURCE_LIBC/ansi/include \
+   -c $PATH_SOURCE_APPL/ps2DriverTest/ps2DriverTest.c \
+   -o $PATH_SOURCE_APPL/ps2DriverTest/.object/ps2DriverTest.$ARCH.o
+
+#.------------------------.
+#| APPLFake/rtcDriverTest |
+#|                        '---------------------.
+#|                                              |
+#| Applicazione Fake per effettuare il test     |
+#| delle funzioni del driver RTC (hardware      |
+#| clock.                                       |
+#|                                              |
+#| Dipendenze : libc/ansi                       |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_APPL/rtcDriverTest/rtcDriverTest.c -> .object/rtcDriverTest.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+   -I $PATH_SOURCE_KERNEL/drivers/clock/rtc \
+   -I $PATH_SOURCE_LIBC/ansi/include \
+   -c $PATH_SOURCE_APPL/rtcDriverTest/rtcDriverTest.c \
+   -o $PATH_SOURCE_APPL/rtcDriverTest/.object/rtcDriverTest.$ARCH.o
+
+
+
+#==============| Kernel / Syscall |==============
 
 #.---------------.
 #| kernel/libk.c |
@@ -263,12 +375,16 @@ $CC $CFLAGS \
 #| perche' ancora in fase di sviluppo.          |
 #|                                              |
 #'----------------------------------------------'
-#echo "$CC $PATH_SOURCE_KERNEL/libk/libk.c -> libk.$ARCH.o"
+#echo "$CC $PATH_SOURCE_KERNEL/libk/libk.c -> .object/libk.$ARCH.o"
 #$CC $CFLAGS \
 #   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
 #   -I $PATH_SOURCE_KERNEL/libk \
 #   -c $PATH_SOURCE_KERNEL/libk/libk.c \
-#   -o $PATH_SOURCE_KERNEL/libk/libk.$ARCH.o
+#   -o $PATH_SOURCE_KERNEL/libk/.object/libk.$ARCH.o
+
+
+
+#===============| Kernel |==============
  
 #.---------.
 #| kernel  |
@@ -278,15 +394,25 @@ $CC $CFLAGS \
 #| tra la libc e l'hardware.           |
 #|                                     |
 #'-------------------------------------'
-echo "$CC $PATH_SOURCE_KERNEL/kernel.c -> kernel.$ARCH.o"
+echo "$CC $PATH_SOURCE_KERNEL/kernel.c -> .object/kernel.$ARCH.o"
 $CC $CFLAGS \
    -I $PATH_SOURCE_APPL/gameOfLife \
    -I $PATH_SOURCE_APPL/printIntSizeof \
-   -I $PATH_SOURCE_LIBC/include/ansi \
-   -I $PATH_SOURCE_LIBC/include/posix \
+   -I $PATH_SOURCE_APPL/printInfoMultibootv1 \
+   -I $PATH_SOURCE_APPL/vgaDriverTest \
+   -I $PATH_SOURCE_APPL/ps2DriverTest \
+   -I $PATH_SOURCE_APPL/rtcDriverTest \
+   -I $PATH_SOURCE_LIBC/ansi/include \
+   -I $PATH_SOURCE_LIBC/posix/include \
    -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+   -I $PATH_SOURCE_KERNEL/include \
    -c $PATH_SOURCE_KERNEL/kernel.c \
-   -o $PATH_SOURCE_KERNEL/kernel.$ARCH.o 
+   -o $PATH_SOURCE_KERNEL/.object/kernel.$ARCH.o 
+
+
+
+
+#===============| Kernel / Link |================
 
 #.-------.
 #| Link  |
@@ -295,30 +421,19 @@ $CC $CFLAGS \
 #|                                              |
 #'----------------------------------------------'
 echo "link $PATH_SOURCE/null0s.$ARCH.bin <- "\
-     "boot/arch/$ARCH/boot.$ARCH.o,"\
-     "libc/libc.$ARCH.o,"\
-     "appl/gameOfLife/gameOfLife.$ARCH.o,"\
-     "appl/printIntSizeof/printIntSizeof.$ARCH.o,"\
-     "kernel/kernel.$ARCH.o,"\
-     "kernel/drivers/base/io.$ARCH.o,"\
-     "kernel/drivers/base/device_io.$ARCH.o,"\
-     "kernel/drivers/video/vga/libvga.$ARCH.o"
-
-#$CC $opz \
-#   -fPIC \
-#   -nostdlib \
-#   -Wl,-T,$PATH_SOURCE_KERNEL/linker.$ARCH.ld \
-#   -Wl,-z,notext \
-#   -o $PATH_SOURCE_KERNEL/null0s.$ARCH.bin \
-#      $PATH_SOURCE_BOOT/boot.$ARCH.o \
-#      $PATH_SOURCE_LIBC/libc.$ARCH.o \
-#      $PATH_SOURCE_APPL/gameOfLife/gameOfLife.$ARCH.o \
-#      $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.$ARCH.o \
-#      $PATH_SOURCE_KERNEL/libk/libk.$ARCH.o \
-#      $PATH_SOURCE_KERNEL/kernel.$ARCH.o \
-#      $PATH_SOURCE_KERNEL/drivers/base/io.$ARCH.o 
-#      $PATH_SOURCE_KERNEL/drivers/base/device_io.$ARCH.o \
-#      $PATH_SOURCE_KERNEL/drivers/video/vga/libvga.$ARCH.o 
+     "boot/arch/$ARCH/.object/boot.$ARCH.o,"\
+     "libc/.object/libc.$ARCH.o,"\
+     "appl/gameOfLife/.object/gameOfLife.$ARCH.o,"\
+     "appl/printIntSizeof/.object/printIntSizeof.$ARCH.o,"\
+     "appl/printInfoMultibootv1/.object/printInfoMultibootv1.$ARCH.o,"\
+     "appl/vgaDriverTest/.object/vgaDriverTest.$ARCH.o,"\
+     "appl/rtcDriverTest/.object/rtcDriverTest.$ARCH.o, "\
+     "kernel/.object/kernel.$ARCH.o,"\
+     "kernel/drivers/base/.object/io.$ARCH.o,"\
+     "kernel/drivers/base/.object/device_io.$ARCH.o,"\
+     "kernel/drivers/video/vga/.object/vga.$ARCH.o"\
+     "kernel/drivers/keyboard/ps2/object/ps2.$ARCH.o" \
+     "kernel/drivers/clock/rtc/.object/rtc.$ARCH.o"
 
 $CC $opz \
    -no-pie \
@@ -326,17 +441,27 @@ $CC $opz \
    -Wl,-T,$PATH_SOURCE_KERNEL/linker.$ARCH.ld \
    -Wl,-z,notext \
    -o $PATH_SOURCE_KERNEL/null0s.$ARCH.bin \
-      $PATH_SOURCE_BOOT/boot.$ARCH.o \
-      $PATH_SOURCE_LIBC/ansi/ctype.$ARCH.o \
-      $PATH_SOURCE_LIBC/ansi/string.$ARCH.o \
-      $PATH_SOURCE_LIBC/ansi/stdlib.$ARCH.o \
-      $PATH_SOURCE_LIBC/ansi/stdio.$ARCH.o \
-      $PATH_SOURCE_APPL/gameOfLife/gameOfLife.$ARCH.o \
-      $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.$ARCH.o \
-      $PATH_SOURCE_KERNEL/kernel.$ARCH.o \
-      $PATH_SOURCE_KERNEL/drivers/base/io.$ARCH.o \
-      $PATH_SOURCE_KERNEL/drivers/base/device_io.$ARCH.o \
-      $PATH_SOURCE_KERNEL/drivers/video/vga/libvga.$ARCH.o
+      $PATH_SOURCE_BOOT/.object/boot.$ARCH.o \
+      $PATH_SOURCE_LIBC/ansi/.object/ctype.$ARCH.o \
+      $PATH_SOURCE_LIBC/ansi/.object/string.$ARCH.o \
+      $PATH_SOURCE_LIBC/ansi/.object/stdlib.$ARCH.o \
+      $PATH_SOURCE_LIBC/ansi/.object/stdio.$ARCH.o \
+      $PATH_SOURCE_APPL/gameOfLife/.object/gameOfLife.$ARCH.o \
+      $PATH_SOURCE_APPL/printIntSizeof/.object/printIntSizeof.$ARCH.o \
+      $PATH_SOURCE_APPL/printInfoMultibootv1/.object/printInfoMultibootv1.$ARCH.o \
+      $PATH_SOURCE_APPL/vgaDriverTest/.object/vgaDriverTest.$ARCH.o \
+      $PATH_SOURCE_APPL/ps2DriverTest/.object/ps2DriverTest.$ARCH.o \
+      $PATH_SOURCE_APPL/rtcDriverTest/.object/rtcDriverTest.$ARCH.o \
+      $PATH_SOURCE_KERNEL/.object/kernel.$ARCH.o \
+      $PATH_SOURCE_KERNEL/drivers/base/.object/io.$ARCH.o \
+      $PATH_SOURCE_KERNEL/drivers/base/.object/device_io.$ARCH.o \
+      $PATH_SOURCE_KERNEL/drivers/video/vga/.object/vga.$ARCH.o \
+      $PATH_SOURCE_KERNEL/drivers/keyboard/ps2/.object/ps2.$ARCH.o \
+      $PATH_SOURCE_KERNEL/drivers/clock/rtc/.object/rtc.$ARCH.o
+
+
+
+#================| Kernel /Create  ISO |================
 
 #.-----------------.
 #| Create ISO Tree | 
@@ -344,11 +469,13 @@ $CC $opz \
 #|                                                     |
 #|                                                     |
 #'-----------------------------------------------------'
-echo "Create ISOTree $PATH_SOURCE_KERNEL/null0s.$ARCH.bin -> $PATH_BUILD/iso/boot/"
+echo "Create ISOTree $PATH_BUILD/iso/boot/grub"
 mkdir -p $PATH_BUILD/iso/boot/grub
+
+echo "Moving kernel in ISOTree $PATH_SOURCE_KERNEL/null0s.$ARCH.bin -> $PATH_BUILD/iso/boot/"
 mv $PATH_SOURCE_KERNEL/null0s.$ARCH.bin $PATH_BUILD/iso/boot/
 
-echo "Create Grub Menu Label for null0s"
+echo "Copying Grub Menu Label in ISOTree $PATH_SOURCE/boot/grub.cfg -> $PATH_BUILD/iso/boot/grub/"
 cp $PATH_SOURCE/boot/grub.cfg $PATH_BUILD/iso/boot/grub/
 
 echo "done"

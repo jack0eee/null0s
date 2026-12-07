@@ -1,16 +1,23 @@
 
-io.h
+README
+------
 
-Strato software al confine tra il SO e la CPU, lo strato piu' basso.
+Librerie : src/kernel/drivers/base  
+
+La comunicazione con un dispositivo periferico esterno puo' avvenire 
+In due modalita, tramite una Porta oppure tramite un'Indirizzo di 
+Memoria, da qui il nome in breve dei tipi di interfaccia PMIO/MMIO. 
+Device_IO e' un astrazione, tra lo specifico driver e le routine piu'
+a basso livello (IO). 
+
+           driver
+              \
+              '--- device_io
+                      \ 
+                      '--- io
+                            \ 
+                             '--- Periferica 
 
 
-io_devide.h
-
-Astrazione di io.h (PMIO/MMIO)
-
-
-
-
-
-
+===---EOF---===
 

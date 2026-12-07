@@ -21,8 +21,10 @@ int8_t printInfoMultibootv1(uint32_t magic, uint32_t mbi_addr)
      .---------------------------------------------------.
      | Definizione variabile di tipo multiboot_info_t    |
      '---------------------------------------------------' */
-  // multiboot_info_t *mbi = (multiboot_info_t *)mbi_addr;
-     multiboot_info_t *mbi = (multiboot_info_t *)(uintptr_t)mbi_addr;
+     multiboot_info_t *mbi = (multiboot_info_t *)mbi_addr;
+  // multiboot_info_t *mbi = (multiboot_info_t *)(uintptr_t)mbi_addr;  // con x86_64 e' piccolo uintptr_t 
+                                                                       // Questo significa che stint.h
+                                                                       // non e' portatile. 
 
      /*
      .--------------------------------------.

@@ -10,6 +10,9 @@
 |                                                         |
 '---------------------------------------------------------' */
 
+
+
+
 #include "stdio.h"
 
 /*
@@ -41,6 +44,69 @@
 
 /*
 .--------------------------------------------------.
+'--------------------------------------------------' */
+int   
+getc ( FILE *stream )
+{
+       return 0;
+}
+
+/*
+.--------------------------------------------------.
+'--------------------------------------------------' */
+int 
+getchar ( void )
+{
+    uint8_t scancode = 0 ;
+
+    scancode = keyboard_read_scancode();
+
+    return scancode ;
+}
+
+/*
+.--------------------------------------------------.
+'--------------------------------------------------' */
+char * 
+gets ( char *s )
+{
+      return s;
+}
+
+/*
+.--------------------------------------------------.
+| putc    |                                        |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
+'--------------------------------------------------' */
+int 
+putc ( int c, FILE *stream )
+{
+     return 0;
+}
+
+/*
+.--------------------------------------------------.
+| putchar | funzione che stampa un carattere       |
+|           in output. Prende come parametro il    |
+|           carattere da stampare e restituisce    |
+|           l'esito dell'operazione. Al momento al |
+|           suo interno scrive direttamente nella  |
+|           memoria video VGA.                     |
+'--------------------------------------------------' */
+int 
+putchar ( int c )
+{
+     vga_putchar(c);
+
+     return 0;
+}
+
+/*
+.--------------------------------------------------.
 | puts | funzione che stampa una stringa in        |
 |        output. Prende come parametro il          |
 |        puntatore alla stringa, definita di sola  |
@@ -51,7 +117,8 @@
 |        stampare il singolo carattere utilizza a  |
 |        sua volta la funzione putchar.            |
 '--------------------------------------------------' */
-int puts ( const char *str )
+int 
+puts ( const char *str )
 {
      while (*str) {
         putchar(*str);
@@ -69,36 +136,6 @@ int puts ( const char *str )
 
 /*
 .--------------------------------------------------.
-| putchar | funzione che stampa un carattere       |
-|           in output. Prende come parametro il    |
-|           carattere da stampare e restituisce    |
-|           l'esito dell'operazione. Al momento al |
-|           suo interno scrive direttamente nella  |
-|           memoria video VGA.                     |
-'--------------------------------------------------' */
-int putchar ( int c )
-{
-     vga_putchar(c);
-
-     return 0;
-}
-
-/*
-.--------------------------------------------------.
-| putc    |                                        |
-|                                                  |
-|                                                  |
-|                                                  |
-|                                                  |
-|                                                  |
-'--------------------------------------------------' */
-int putc ( int c, FILE *stream)
-{
-     return 0;
-}
-
-/*
-.--------------------------------------------------.
 | fflush |                                         |
 |                                                  |
 |                                                  |
@@ -106,7 +143,8 @@ int putc ( int c, FILE *stream)
 |                                                  |
 |                                                  |
 '--------------------------------------------------' */
-int fflush ( FILE *stream )
+int 
+fflush ( FILE *stream )
 {
      return 0;
 }
@@ -116,7 +154,8 @@ int fflush ( FILE *stream )
 
 // NON STANDARD | Stampa un intero senza segno in base da 2 a 16
 
-static int print_unsigned (unsigned int n, unsigned int base, int uppercase)
+static int 
+print_unsigned (unsigned int n, unsigned int base, int uppercase)
 {
     static const char digits[] = "0123456789abcdef" ;
     static const char DIGITS[] = "0123456789ABCDEF" ;
@@ -143,7 +182,8 @@ static int print_unsigned (unsigned int n, unsigned int base, int uppercase)
     return count;
 }
 
-int printf (const char *format, ...)
+int 
+printf (const char *format, ...)
 {   
 
     /*

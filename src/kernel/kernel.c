@@ -19,6 +19,7 @@
 #include "printInfoMultibootv1.h"
 #include "vgaDriverTest.h"
 #include "ps2DriverTest.h"
+#include "rtcDriverTest.h"
 
 // #include "multiboot.h"
 
@@ -38,11 +39,11 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
      .------------------------------------------.
      |              Banner null0s               |
      '------------------------------------------' */
-     vga_console_setposition (0,0);
-     vga_console_setcolor ( VGA_COLOR_BLUE, VGA_COLOR_WHITE);
+     //vga_console_setposition (0,0);
+     //vga_console_setcolor ( VGA_COLOR_BLUE, VGA_COLOR_WHITE);
      printf("%s", banner);
 
-     vga_cursor_enable (0, 15);
+     //vga_cursor_enable (0, 15);
 
      /*
      .---------------------------------------------------------.
@@ -53,8 +54,28 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
      |  3) gameOfLife                                          |
      |  4) printIntSizeof                                      | 
      |  5) ps2DriverTest                                       |
+     |  6) rtcDriverTest                                       |
      '---------------------------------------------------------' */
-     uint8_t idApplication = 5;
+     uint8_t idApplication ;
+
+     printf ("\n\n\n");
+     printf ("+-------------------------------------------------------------+\n");
+     printf ("|                 Internal Test Application                   |\n");
+     printf ("+-------------------------------------------------------------+\n");
+     printf ("[1] printInfoMultibootv1\n"); 
+     printf ("[2] vgaDriverTest\n");                        
+     printf ("[3] gameOfLife\n");                           
+     printf ("[4] printIntSizeof\n");                        
+     printf ("[5] ps2DriverTest\n");                        
+     printf ("[6] rtcDriverTest\n\n");                        
+
+     printf ("Scegli un'applicazione : ");
+
+     idApplication = getchar() ;
+     idApplication = 5 ;             // getchar non completa! manca trascodifica scancode -> ascii
+
+     printf ("%d", idApplication);
+
      switch (idApplication) 
      {
         case 1  : printInfoMultibootv1 (magic, mbi_addr); break;
@@ -62,6 +83,7 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
         case 3  : gameOfLife();                           break;
         case 4  : printIntSizeof();                       break;
         case 5  : ps2DriverTest();                        break;
+        case 6  : rtcDriverTest();                        break;
         default : printf("no application.");
      }
 

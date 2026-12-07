@@ -1,0 +1,19 @@
+
+TODO
+----
+
+Librerie : src/kernel/drivers/base
+
+...
+
+1) Le librerie vanno rese portali con l'uso delle definizioni 
+   di libc -> stdint.h (int8_t|int16_t ...)
+
+2) Creato il Makefile.am per Build in stile GNU
+
+2) Migliorata la documentazione 
+
+3) Creati TEST, per collaudo automatico.
+
+
+===---EOF

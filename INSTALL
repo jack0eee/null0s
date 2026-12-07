@@ -1,16 +1,17 @@
-Install 
+
+INSTALL 
 
 Al momento non esiste una procedura seria di build dai sorgenti come
 quella implementata per il progetto GNU, che ti permette con dei
-magichi : ./configure, make e make install di ottenere tutto,
-con i parametri di default. In futuro, ci provero' a farla
+magichi : "./configure && make && make install" di ottenere tutto,
+con i parametri di default. In futuro, ci provero' ad implementarla
 (o se qualcuno si diverte con me, facciamo anche prima).
 
 Al momento devi accontentarti dello script che trovi sotto
-la directory build/bin/build.OpenBSD.sh, prossimamente 
+la directory build/bin/build.i386.OpenBSD.sh, prossimamente 
 ne preparero una versione per sistemi GNU/Linux 
 Comunque non ci son grosse differenze, se non quella 
-di cambiare compilatore, gnu gcc anziche' clang, che si traduce
+di cambiare compilatore, "gnu gcc" anziche' "clang", che si traduce
 nell'impostare correttamente la variabile CC (CC=gcc)
 e poi in fase di link usare as (delle binutils anziche' come
 faccio io, utilizzando anche per quello clang.
@@ -18,27 +19,60 @@ Il resto dovrebbe essere uguale.
 
 ----
 
-Quindi se vuoi provare subito e senza sforzi devi avere OpenBSD
+Quindi se vuoi provare subito e senza sforzi l'OS devi avere OpenBSD
 ed eseguire lo script di build. Per avviare il nullOs, lo si puo'
 fare con un secondo script che non fa nulla altro che 
-eseguire qemu fornendo il kernel nei parametri (null0s.bin) 
+eseguire qemu fornendo il kernel nei parametri (null0s.i386.bin) 
+
+---- 
 
 Ricapitolando : 
 
+Per la build completa eseguire :
 
->> Per la build completa eseguire :
-
-tar xfvz null0s-${version}.tar.gz
+tar xfvz null0s-${VERSION}.${ARCH}.tar.gz
 cd null0s
 ./build/bin/build.OpenBSD.sh
 
 
->> Per effettuare il boot da qemu :
+Per effettuare il boot da qemu, e' necessario installarlo. Su 
+OpenBSD lo si fa con una connessione ad internet e pkg_add :
 
-./build/bin/boot-qemu.sh
+arcadia$ doas pkg_add qemu
+quirks-7.147 signed on 2025-10-10T23:15:26Z
+qemu-10.0.2:capstone-5.0: ok
+qemu-10.0.2:dtc-1.7.0: ok
+qemu-10.0.2:libiscsi-1.20.0: ok
+qemu-10.0.2:libnfs-5.0.2: ok
+qemu-10.0.2:libtasn1-4.20.0p0: ok
+qemu-10.0.2:p11-kit-0.25.10p0: ok
+qemu-10.0.2:libunistring-0.9.7: ok
+qemu-10.0.2:libidn2-2.3.0p0: ok
+qemu-10.0.2:libunbound-1.24.2: ok
+qemu-10.0.2:libnettle-3.10.2: ok
+qemu-10.0.2:brotli-1.0.9p1: ok
+qemu-10.0.2:gnutls-3.8.10p1: ok
+qemu-10.0.2:vte3-common-0.80.4: ok
+qemu-10.0.2:vte3-0.80.4: ok
+qemu-10.0.2:libslirp-4.7.0: ok
+qemu-10.0.2:qemu-ga-10.0.2: ok
+qemu-10.0.2:libssh-0.11.3: ok
+qemu-10.0.2: ok
+Running tags: ok
+The following new rcscripts were installed: /etc/rc.d/qemu_ga
+See rcctl(8) for details.
+New and changed readme(s):
+        /usr/local/share/doc/pkg-readmes/qemu
+        /usr/local/share/doc/pkg-readmes/qemu-ga
+
+ 
+eseguire : 
+
+./build/bin/boot.${ARCH}.qemu.sh
 
 
-buon divertimento!
+
+happy hacking!
 
 
 ====---- EOF

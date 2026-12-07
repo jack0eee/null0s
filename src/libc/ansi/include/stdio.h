@@ -7,7 +7,16 @@
 #include "stddef.h" //?????????????????
 #include "stdarg.h" //?????????????????
 
-#include "libvga.h" 
+/*
+.--------------------------------------------------------.
+| Attenzione! Queste include non si riferiscono a LIBC   |
+| ma direttamente a driversi a periferiche. In futuro    |
+| si accedera' ai driver tramite le syscall del kernel   |
+'--------------------------------------------------------' */
+#include "vga.h" 
+#include "ps2.h"
+
+
 
 /* Struttura FILE - Mantenere lo stato di uno stream | Dichiarazione didattica */
 
@@ -48,11 +57,11 @@ char *fgets     ( char *restrict s, int n, FILE *restrict stream );             
 int   fputc     ( int c, FILE *stream );                                                             // NO
 int   fputs     ( const char *restrict s, FILE *restrict stream );                                   // NO
 
-int   getc      ( FILE *stream);                                                                     // NO
-int   getchar   ( void);                                                                             // NO 
-char *gets      ( char *s);                                                                          // NO 
+int   getc      ( FILE *stream );                                                                    // NO
+int   getchar   ( void );                                                                            // NO 
+char *gets      ( char *s );                                                                         // NO 
  
-int   putc      ( int c, FILE *stream);                                                              // NO
+int   putc      ( int c, FILE *stream );                                                             // NO
 int   putchar   ( int c );                                                                           // SI
 int   puts      ( const char *str ) ;                                                                // SI
 

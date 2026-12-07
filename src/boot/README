@@ -1,0 +1,112 @@
+
+README 
+
+L'"OSDev wiki" consiglia come cross toolchain per 
+architettura i386, quella del progetto GNU, ossia i pacchetti :
+
+i686-elf-gcc
+i686-elf-binutils
+
+Per i boot del kernel, e' possibile effettuarlo tramite una macchina
+virtuale tramite qemu, oppure su macchina reale utilizzando 
+come bootloader GRUB, che implementa Multiserver-1 e Multiserver-2.
+Il kernel deve eventualmente predisporsi a questi protocolli.
+null0S e' predisposto per Multiserver-1, quindi su macchina reale
+puo' essere avviato da GRUB.
+
+Vediamo nel dettaglio, come eseguire l'avvio :
+
+Supponiamo di avere il seguente albero a directory :
+
+
+null0s.$VERSION    
+      \
+       '--- src <DIR>
+             | 
+             +--- kernel <DIR>
+             |      \
+             |       '--- null0s.$ARCH.bin 
+             |
+             +--- boot <DIR>
+             |      \
+             |       '--- grub.cfg
+             |
+             +--- build <DIR>
+                    | 
+                    '--- bin <DIR>
+                    |      \
+                    |       '--- build.$ARCH.OpenBSD.sh
+                    .
+                    .
+                    .    === TARGET ===
+                    .
+                    .
+                    |
+                    '--- iso <DIR> 
+                           \
+                            '--- boot <DIR>
+                                   \
+                                    '--- null0s.$ARCH.bin
+                                    '--- grub <DIR>
+                                           \
+                                            '--- grub.cfg
+
+
+Sui sistemi GNU/Linux, il bootloader Grub dovrebbe essere gia' presente,
+mentre su OpenBSD non solo non e' presente, ma non e' nemmeno 
+pacchettizzato, questo perche' e' considerato dai suoi progettisti
+come insicuro. Se si utilizza OpenBSD come ambiente di build, e' 
+necessario ottenere GRUB dai sorgenti. 
+
+Ottenuto GRUB e le sue Utility, e' possibile : 
+
+
+1) accertarsi che il kernel sia avviabile 
+
+#!/bin/ksh
+grub-file --is-x86-multiboot src/kernel/null0s.$ARCH.bin
+if [ $? -eq 0 ]; then
+   echo "bootable kernel!"
+fi
+
+
+2) generare l'immagine ISO di null0s
+
+#!/bin/ksh
+mkdir -p build/iso/boot/grub
+mv src/kernel/null0s.$ARCH.bin build/iso/boot/
+mv src/kernel/boot/grub.cfg    build/iso/boot/grub/
+grub-mkrescue -o null0s.$ARCH.iso build/iso
+if [ $? -eq 0 ]; then
+   echo "create null0s iso image."
+fi
+
+(*) studiare il comando grub-mkrescue. Probabilmente necessita
+    di una certa struttura a directory (iso) dove trovare 
+    l'intero filesystem da convertire in file iso. 
+
+
+--------------------------------------------------------------
+/src/boot/grub.cfg
+--------------------------------------------------------------
+menuentry "null0s.$ARCH" {
+     multiboot /boot/null0s.$ARCH.bin
+     boot
+}
+
+--------------------------------------------------------------
+Modalita' di avvio di null0S con qemu
+--------------------------------------------------------------
+x86_64 : qemu-system-x86-64 -cdrom  null0s.x86_64.iso
+i386   : qemu-system-i386   -kernel null0s.i386.bin
+
+
+3) Preparare una chiavetta usb bootable.
+
+...
+
+
+
+===---EOF---===
+
+

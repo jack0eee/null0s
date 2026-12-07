@@ -12,30 +12,35 @@
 '---------------------------------------------------------------------' */
 
 #include "ps2.h"
+#include "device_io.h"
 
-//#include "device_io.h"
-#include "io.h"
-
-#define PS2_DATA   0x60
-#define PS2_STATUS 0x64
-
-unsigned short int keyboard_read_scancode() 
+unsigned short int 
+keyboard_read_scancode() 
 {
+     device_t *ps2_dev ;
+
+     ps2_dev->type      = DEV_PMIO ;
+     ps2_dev->port_base = 0        ;
+
      /*
-     .--------------------------------------------.
-     | Il bit 0 del registro Status (0x64) indica |
-     | se il buffer di output contiene un byte    |
-     | disponibile.                               |
-     '--------------------------------------------' */
-
-     // unsigned char device_read(device_t *dev, unsigned int registro)
-
-     while ((inb(PS2_STATUS) & 1) == 0)
+     .---------------------------------------------------------------------------------.
+     | Legge da porta PS2_STATUS fintanto non segnala che e' arrivato un nuovo valore. |
+     | Il bit 0 del registro Status (0x64) indica se il registro di output contiene    |
+     | un byte disponibile.                                                            |
+     '---------------------------------------------------------------------------------' */
+     while (1)  
      {
-           // attendi un dato
+           if ( ( device_read(ps2_dev, PS2_STATUS) & 1 ) == 1 )      
+                   break ;
      }
 
-     return inb(PS2_DATA);
+     /*
+     .-------------------------------------------------.
+     | Arrivato il nuovo valore, lo legge da PS2_DATA. |
+     '-------------------------------------------------' */
+     unsigned short int reg_valore = device_read(ps2_dev, PS2_DATA) ;
+
+     return ( reg_valore );
 }
 
 // ====---- EOF 

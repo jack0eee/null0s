@@ -1,53 +1,94 @@
+
 Changelog 
 
+Questo documento conserva le modifiche effettuare, nelle varie versioni.
 
 
-versione 0.1  
+-------------------------------------------------------------
+versione 0.2 pre-1 (30/11/2026)
+-------------------------------------------------------------
 
-* Avvio del kernel (OpeniBSD/qemu)
-* driver (parziale vga testo 80x25).
+* libc : 
 
------------------------
+  [ ANSI ] sviluppo parziale di C99 [avanzamento 30%]  
+           .----------------------------------------.
+           |     header       dev   test   func     |
+           +----------------------------------------+
+           |  1. ctype       100%     0%     14     |
+           |  2. string       90%     0%     20 (2) |
+           |  3. stdlib       35%     0%     11 (7) |
+           |  4. stdio         ?%     0%      ?     |
+           |  5. time          0%     0%      ?     |
+           |  6. stddef.h      ?%     0%      0     |
+           |  7. stdint.h      ?%     0%      0     | 
+           |  8. limits.h      ?%     0%      0     |
+           |  9. stdbool.h     ?%     0%      0     |
+           | 10. stdarg.h      ?%     0%      0     |
+           '----------------------------------------'
 
-versione 0.2
-
->> libc interna :
-
-   * miglioramenti per la portatilita' del codice 
-     Creazione albero delle architetture sotto
-     src/libc/include. Guarda src/libc/include/README.typedef 
-
-   * completamento della string.h, che adesso include le
-     seguenti funzioni ANSI di C99: 
-
-
->> kernel 
-
-   Nessuna modifica funzionale.  
-
-
->> kernel/drivers
-
-   vga (text 80x25) correzione bug. 
+  [ POSIX ] sviluppo non iniziato [avanzamento 0%]
 
 
->> fake Application :
-   Le fakeApplication sono incluse nel kernel come funzioni da eseguire
-   di software ANSI (C99) che usano esclusivamente le funzioni 
-   gia' implementate dalla libC, e che usano solo i dispositivi
-   periferici supportati, di cui e' stata scritto il driver.
-   Serve a verificare la bonta dell'implementazione dell'attuale
-   libc e drivers. Quindi vengono utilizzate solo per effettuare
-   un TEST dell'attuale versione.
 
-   * +++live.c (ossia una versione C ANSI e compatibile con 
-               null0s 0.1 e 0.2 di "The Game Of Live" di 
-               Salvatore Sanfilippo (antirez). In realta'  
-               per renderla compatibile ho dovuto sostituire
-               il clear-screen implementato originariamente
-               con sequenza terminati VT100 e la funzione 
-               di sleep non ancora implementata, temporaneamente
-               con una versione con conforme (ciclo a vuoto).
+* driver : vga, ps/2 keyboard, RTC (hardware clock)
+
+           .----------------------------------------.
+           |     driver       dev   test   func     |
+           +----------------------------------------+
+           |  1. vga         100%     0%     ??     |
+           |  2. ps2-keyb     10%     0%     ?? (?) |
+           |  3. RTC          10%     0%     ?? (?) |
+           '----------------------------------------'
+
+
+* kernel 
+
+  Nessuna modifica funzionale.  
+
+
+* fake Application :
+
+  Le fakeApplication sono incluse nel kernel come funzioni da eseguire
+  di software ANSI (C99) che usano esclusivamente le funzioni 
+  gia' implementate dalla libC, e che usano solo i dispositivi
+  periferici supportati, di cui e' stata scritto il driver.
+  Serve a verificare la bonta dell'implementazione dell'attuale
+  libc e drivers. Quindi vengono utilizzate solo per effettuare
+  un TEST dell'attuale versione.
+
+   1. GameOfLife             (ossia una versione C ANSI e compatibile con 
+                             null0s 0.1 e 0.2 di "The Game Of Live" di 
+                             Salvatore Sanfilippo (antirez). In realta'  
+                             per renderla compatibile ho dovuto sostituire
+                             il clear-screen implementato originariamente
+                             con sequenza terminati VT100 e la funzione 
+                             di sleep non ancora implementata, temporaneamente
+                             con una versione con conforme (ciclo a vuoto).
+
+   2. printInfoMultibootv1   Visualizza le informazioni passate al kernel 
+                             dal bootloader : magic e multiserver-v1
+
+   3. printIntSizeof         Visualizza le sizeof di tutti i tipi interi
+
+   4. ps2DriverTest          Esempio di uso del driver.
+
+   5. rtcDriverTest          Esempio di uso del driver.
+
+   6. vgaDriverTest          Esempio di uso del driver.
+
+
+
+-------------------------------------------------------------
+versione 0.1 (01/09/2026)
+-------------------------------------------------------------
+
+* libc      : funzione stdio.h : putchar
+* driver    : vga (parziale 80x25).
+* fakeappl* : GameOfLife (antirez)
+* kernel    : boot (multiserver v1) ed include fakeappl
+
+(*) Application metalbare for OSTest
+
 
 
 happy hacking.   

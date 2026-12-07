@@ -1,7 +1,9 @@
+
 TODO 
 
 Questo file contiene cio' che avrei intenzione
- di aggiungere nei prossimi commit, se ci riesco.
+di aggiungere nei prossimi commit, se ci riesco.
+Le candidadure per la versione 0.3 di null0S : 
 
 * predisporre il codice per essere maggiormente   
   portabile ad altre architetture (uso di tipi astratti:
@@ -9,23 +11,13 @@ Questo file contiene cio' che avrei intenzione
 
 * avvio del kernel tramite bootloader. (limane o grub)
 
-* completare il driver vga (80x25).
+* completare i driver vga (80x25), ps2-keyb ed rtc.
 
 * rendere disponibile il build per GNU/Linux, con toolchain
-  gnu (gcc, as, ld ...)
-  
-* supporto base per una tastiera PS/2.   
-Anche se questo tipo di dispositivo non sembra piu' 
-essere supportato sugli hardware moderni, ma esclusivamente
-in emulazione, continuando ad utilizzare una normale e
-moderna tastiera USB, quetso mi permette intanto di avere 
-un dispositivo di ingresso, che potrebbe servirmi 
-per implementare e provare altre API della libc interna,
-come ad esempio getchar() o getstring().
-Inoltre mi permette di approfondire l'argomento pmio
-(port mapped I/O) che sto apprendendo in quetso periodo, 
-cosi come "le code circolari".  
+  gnu (gcc, as, ld, ...). Escludendo : autoconf, automake, M4 etc...
 
+* il supporto per l'architettura x86_64.
+  
 * scrivere una documentazione degna di quetso nome, 
 per cio' che e' stato fatto fino a questo momento. 
 Per documentazione intendo dire, qualche documento di 
@@ -36,6 +28,18 @@ Voglio che quetso sistema rimanga didattico, per chi
 e' curioso di capire cosa sono i sistemi operativi, e 
 come puo' chiunque avvicinarsi a questo mondo, anche solo
 per darci uno sguardo, come sto facendo io.
+
+* correzione bug 
+
+
+Quindi : nessuna funzionalita aggiuntiva per null0s, 
+ma una stabilizzazione del codice, della procedura di
+build e della documentazione, in maniera tale da avere
+una base solida per eventuali altri port hardware, e facilita'      
+del build e documentazione tecni per utenti e sviluppatori.
+
+
+happy hacking !
 
 
 ====---- EOF

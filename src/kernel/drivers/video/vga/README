@@ -1,4 +1,8 @@
 
+README 
+----------
+
+
 Interfaccia VGA (PMIO | Port Mapped I/O)
 
 CPU invia messaggio fuori diretto al una certa porta specificata nell'istruzione assembler out
