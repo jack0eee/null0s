@@ -396,10 +396,10 @@ vga_font_setcolor ( unsigned char font_color_background, unsigned char font_colo
 void 
 vga_cursor_enable (unsigned char start, unsigned char end)
 {
-    device_t *vga_dev ;
+    device_t vga_dev ;
 
-    vga_dev->type = DEV_PMIO ;
-    vga_dev->port_base = 0;
+    vga_dev.type = DEV_PMIO ;
+    vga_dev.port_base = 0;
 
 //  registro 0x0A - descrizione : 
 //  scanline iniziale 0-3 
@@ -436,11 +436,11 @@ vga_cursor_enable (unsigned char start, unsigned char end)
 //  CPU invia messaggio diretto ad una porta ed VGA capisce che e' suo e se lo prende
 //  Le porte di VGA sono da 0x3B0 a 0x3DF
 
-    device_write ( vga_dev, 0x3D4, 0x0A  ) ;
-    device_write ( vga_dev, 0x3D5, (unsigned char)start ) ;
+    device_write ( &vga_dev, 0x3D4, 0x0A  ) ;
+    device_write ( &vga_dev, 0x3D5, (unsigned char)start ) ;
 
-    device_write ( vga_dev, 0x3D4, 0x0B ) ;
-    device_write ( vga_dev, 0x3D5, (unsigned char)end ) ;
+    device_write ( &vga_dev, 0x3D4, 0x0B ) ;
+    device_write ( &vga_dev, 0x3D5, (unsigned char)end ) ;
 }
 
 /*
@@ -450,13 +450,13 @@ vga_cursor_enable (unsigned char start, unsigned char end)
 void 
 vga_cursor_disable ()
 {
-    device_t *vga_dev ;
+    device_t vga_dev ;
 
-    vga_dev->type = DEV_PMIO ;
-    vga_dev->port_base = 0;
+    vga_dev.type = DEV_PMIO ;
+    vga_dev.port_base = 0;
 
-    device_write ( vga_dev, 0x3D4, 0x0A ) ;
-    device_write ( vga_dev, 0x3D5, 0x20 ) ;
+    device_write ( &vga_dev, 0x3D4, 0x0A ) ;
+    device_write ( &vga_dev, 0x3D5, 0x20 ) ;
 }
 
 /*
@@ -473,10 +473,10 @@ vga_cursor_setposition (int x, int y)
     //#define VGA_INDEX 0x3D4
     //#define VGA_DATA  0x3D5
 
-    device_t *vga_dev ;
+    device_t vga_dev ;
 
-    vga_dev->type = DEV_PMIO ;
-    vga_dev->port_base = 0;
+    vga_dev.type = DEV_PMIO ;
+    vga_dev.port_base = 0;
 
 //  coordinate : (x=60, y=2) -> offset = (y*VGA_DIM_X+x)*2 = (2*80+60)*2 = (160+60)*2 = 220*2 = 440 
 //  offset: 440 = 256 + 128 + 32 + 16 + 8 
@@ -497,11 +497,11 @@ vga_cursor_setposition (int x, int y)
 
 // 00000011 00101010 = 512 + 256 + 32 + 8 + 2      810   810
 
-    device_write ( vga_dev, 0x3D4, 0x0E ) ;
-    device_write ( vga_dev, 0x3D5, (unsigned char)(offset >> 8) ) ;
+    device_write ( &vga_dev, 0x3D4, 0x0E ) ;
+    device_write ( &vga_dev, 0x3D5, (unsigned char)(offset >> 8) ) ;
 
-    device_write ( vga_dev, 0x3D4, 0x0F ) ;
-    device_write ( vga_dev, 0x3D5, (unsigned char)(offset & 0xFF) );  
+    device_write ( &vga_dev, 0x3D4, 0x0F ) ;
+    device_write ( &vga_dev, 0x3D5, (unsigned char)(offset & 0xFF) );  
 }
 
 

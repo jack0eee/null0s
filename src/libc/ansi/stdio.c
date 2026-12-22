@@ -59,7 +59,7 @@ getchar ( void )
 {
     uint8_t scancode = 0 ;
 
-    scancode = keyboard_read_scancode();
+    scancode = keyboardPS2_getScancode();
 
     return scancode ;
 }

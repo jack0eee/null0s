@@ -87,22 +87,22 @@ bcd2bin (unsigned short int value)
 unsigned short int 
 rtc_read_register(unsigned short int reg) 
 {
-     device_t *rtc_dev ;
+     device_t rtc_dev ;
 
-     rtc_dev->type      = DEV_PMIO ;
-     rtc_dev->port_base = 0        ;
+     rtc_dev.type      = DEV_PMIO ;
+     rtc_dev.port_base = 0        ;
 
      /*
      .-------------------------------------------------.
      | Dice all'RTC il valore del registro specificato |
      '-------------------------------------------------' */
-     device_write ( rtc_dev, CMOS_ADDRESS, reg ) ;
+     device_write ( &rtc_dev, CMOS_ADDRESS, reg ) ;
 
      /*
      .--------------------------------------------.
      | Legge il valore del registro specificato.  |
      '--------------------------------------------' */
-     unsigned short int reg_valore = device_read(rtc_dev, CMOS_DATA) ;
+     unsigned short int reg_valore = device_read(&rtc_dev, CMOS_DATA) ;
 
      return ( reg_valore );
 }

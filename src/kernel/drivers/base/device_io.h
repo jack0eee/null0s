@@ -8,7 +8,7 @@
 | In due modalita, tramite una Porta oppure tramite un'Indirizzo di     |
 | Memoria, da qui il nome in breve dei tipi di interfaccia PMIO/MMIO.   |
 | Device_IO e' un astrazione, tra lo specifico driver e le routine piu' |
-| a basso livello.                                                      |
+| a basso livello (io).                                                      |
 |                                                                       |
 |        driver                                                         |
 |          \                                                            |
@@ -52,7 +52,7 @@ typedef struct {
 
 /*
 .---------------------------------------------------.
-| Funzione Read Registro Dispositivoi.              |
+| Funzione Read Registro Dispositivo.               |
 '---------------------------------------------------' */
 unsigned char 
 device_read ( device_t *dev, unsigned int registro );
@@ -63,6 +63,7 @@ device_read ( device_t *dev, unsigned int registro );
 '---------------------------------------------------' */
 void 
 device_write ( device_t *dev, unsigned int registro, unsigned char valore );
+
 
 
 #endif

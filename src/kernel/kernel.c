@@ -55,7 +55,7 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
      |  4) printIntSizeof                                      | 
      |  5) ps2DriverTest                                       |
      |  6) rtcDriverTest                                       |
-     '---------------------------------------------------------' */
+     '---------------------------------------------------------' *//*
      uint8_t idApplication ;
 
      printf ("\n\n\n");
@@ -72,7 +72,6 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
      printf ("Scegli un'applicazione : ");
 
      idApplication = getchar() ;
-     idApplication = 5 ;             // getchar non completa! manca trascodifica scancode -> ascii
 
      printf ("%d", idApplication);
 
@@ -86,7 +85,8 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
         case 6  : rtcDriverTest();                        break;
         default : printf("no application.");
      }
-
+*/
+        ps2DriverTest();
 
 
      for (;;)
