@@ -125,7 +125,7 @@ void setGrid(char *grid, char state) {
 void printGrid(char *grid) {
 
     /* Si riposiziona all'origine (0,0) */ 
-    vga_console_setposition (0,3);
+    vga_console_CursorSetPosition (0,3);
 
     for (int y = 0; y < GRID_ROWS; y++) {
         for (int x = 0; x < GRID_COLS; x++) {
@@ -135,11 +135,11 @@ void printGrid(char *grid) {
               * a distinguerli, rendendo invisibile il contenuto della cella
               * impostando con lo stesso colore background e foreground */
              if ( getCell(grid,x,y) == ALIVE ) { 
-                    vga_console_setcolor ( VGA_COLOR_BLUE, VGA_COLOR_BLUE );
+                    vga_console_SetColor ( VGA_COLOR_BLUE, VGA_COLOR_BLUE );
              }
 
              if ( getCell(grid,x,y) == DEAD  ) {
-                    vga_console_setcolor ( VGA_COLOR_CYAN, VGA_COLOR_CYAN );
+                    vga_console_SetColor ( VGA_COLOR_CYAN, VGA_COLOR_CYAN );
              }
 
              putchar(getCell(grid,x,y));

@@ -100,7 +100,7 @@ putc ( int c, FILE *stream )
 int 
 putchar ( int c )
 {
-     vga_putchar(c);
+     vga_console_putchar(c);
 
      return 0;
 }

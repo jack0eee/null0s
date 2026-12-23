@@ -4,64 +4,280 @@
 
 /*
 .---------------------------------------------------------------------.
-|                                                                     |
-|                                                                     |
 |                              driver VGA                             |
++---------------------------------------------------------------------+
+|                                                                     |
 |  API :                                                              |
 |                                                                     |
-|  UTILITY CONVERSIONE                                                |
+|  CONSOLE VIRTUALE                                                   |
+|  vga_console_Init()                                                 |
+|  vga_console_SetColor (background, foreground)                      | --- non fa riferimento alla vga_setcolor
+| *vga_console_GetColor()                                            *|
+|  vga_console_CursorEnable (start, end)                              |
+|  vga_console_CursorDisable ()                                       |
+|  vga_console_CursorSetPosition (x, y)                               |
+| *vga_console_CursorGetPosition()                                   *|
+|  vga_console_CursorLeftPosition()                                   |
+|  vga_console_CursorRightPosition()                                  |
+|  vga_console_SetBuffer                                              |
+|  vga_console_ScrollBuffer                                           |
+|  vga_console_putchar(c)                                             |
+| *vga_console_getchar()                                             *| --- portare fuori vga_driver
+|                                                                     | 
+|  VGA_DRIVER                                                         |
 |  vga_coordinate2offset (x, y)                                       |
 |  vga_offset2coordinate (offset)                                     |
 |  vga_attribute2color (attribute)                                    |
 |  vga_color2attribute(background,foreground)                         |
-|                                                                     |
-|  CONSOLE VIRTUALE                                                   |
-|  vga_console_init()                                       console   |
-|  vga_console_setcolor (background, foreground)            console   |
-| *vga_console_getcolor()                                   console  *|
-|  vga_console_setposition (x, y)                           console   |
-| *vga_console_getposition()                                console  *|
-|                                                                     |
-|  BUFFER HARDWARE/VIRTUALIZZATO (offset e attributi)                 |
-|  vga_buffer_init()                                  vga | console   |
-|  vga_putchar(c)                                     vga | console   |
-| *vga_getchar()                                      vga | console  *|
-|  vga_video_scroll()                                 vga             |
-|  vga_font_getcolor (x, y)                           vga             |
-|  vga_font_setcolor (background, foreground, x, y)   vga             |
-|                                                                     |
-|  CURSORE HARDWARE                                                   |
-|  vga_cursor_enable (start, end)                     vga             |
-|  vga_cursor_disable ()                              vga            *|
-|  vga_cursor_setposition (x, y)                      vga             |
+|  vga_font_getcolor (x, y)                                           |
+|  vga_font_setcolor (background, foreground, x, y)                   |
+|  vga_cursor_enable (start, end)                                     |
+|  vga_cursor_disable ()                                             *|
+|  vga_cursor_setposition (x, y)                                      |
+|  vga_buffer_set()                                                   |
+|  vga_buffer_scroll()                                                | 
 |                                                                     |
 '---------------------------------------------------------------------' */
 
 static tConsole console ;
 
 /*
+.===============================================================.
+|                                                               |
+|                          C O N S O L E                        |
+|                                                               |
+'===============================================================' */
+
+/*
 .----------------------------------------------------.
-| Inizializzazione della struttura console, perche'  |
-| questa non viene garantita ne dal kernel e ne      |
-| tantomeno dal bootloader.                          |
+| Inizializzazione Console                           |
+| - Inizializzazione Console Virtuale                |
+| - Riempimento del Buffer VGA                       |
+| - Abilitazione Cursore Hardware                    |
 '----------------------------------------------------' */
-void 
-vga_console_init() {
-     console.x = 0 ;
-     console.y = 0 ;
-     console.buffer = 0 ;
-     console.font_color_background =  0 ; 
-     console.font_color_foreground = 15 ;
-  // console.char_initialize ; 
+void
+vga_console_Init() {
+
+    #define CONSOLE_CURSOR_SCANLINE_INI    15      /* [1..15] */
+    #define CONSOLE_CURSOR_SCANLINE_FIN    15      /* [1..15] */
+    #define CONSOLE_CURSOR_POSITION_X_INI  0
+    #define CONSOLE_CURSOR_POSITION_Y_INI  0
+    #define CONSOLE_BG_COLOR               VGA_COLOR_BLUE
+    #define CONSOLE_FG_COLOR               VGA_COLOR_WHITE
+
+    vga_console_SetColor          ( CONSOLE_BG_COLOR, CONSOLE_FG_COLOR );
+    vga_console_SetBuffer();
+    vga_console_CursorEnable      ( CONSOLE_CURSOR_SCANLINE_INI,   CONSOLE_CURSOR_SCANLINE_FIN   );
+    vga_console_CursorSetPosition ( CONSOLE_CURSOR_POSITION_X_INI, CONSOLE_CURSOR_POSITION_Y_INI );
 }
+
+/*
+.---------------------------------------------------------------.
+| vga_console_SetColor | Imposta i colori di sfondo e font      | ------------ non va, non chiama vga
+'---------------------------------------------------------------' */
+void 
+vga_console_SetColor (unsigned char font_color_background, unsigned char font_color_foreground)
+{
+     console.font_color_background = font_color_background ;
+     console.font_color_foreground = font_color_foreground ; 
+}
+
+/*
+.---------------------------------------------------------------.
+| vga_console_CursorEnable | Abilita ii cursore                 |
+'---------------------------------------------------------------' */
+void
+vga_console_CursorEnable (unsigned char start, unsigned char end)
+{
+    vga_cursor_enable (start, end);
+}
+
+/*
+.-----------------------------------------------------.
+| vga_console_CursorDisable | Disabilita il cursore   |
+'-----------------------------------------------------' */
+void
+vga_console_CursorDisable ()
+{
+    vga_cursor_disable ();
+}
+
+/*
+.-------------------------------------------------------.
+| Imposta la posizione del cursore software             |
+'-------------------------------------------------------' */ 
+void 
+vga_console_CursorSetPosition (int x, int y)
+{
+     console.x = x ;
+     console.y = y ;
+
+     vga_cursor_setposition (console.x, console.y);
+}
+
+/*
+.-----------------------------------------------------------------.
+| Imposta la posizione precedente del cursore software sulla riga |
+'-----------------------------------------------------------------' */
+void
+vga_console_CursorLeftPosition ()  
+{
+     if ( console.x > 0 )
+       console.x-- ;
+
+     vga_cursor_setposition (console.x, console.y);
+}
+
+/*
+.-----------------------------------------------------------------.
+| Imposta la posizione successiva del cursore software sulla riga |
+'-----------------------------------------------------------------' */
+void
+vga_console_CursorRightPosition ()  
+{
+     if ( console.x < VGA_DIM_X )  //**********NON-VA-BENE-FINO-AD-ULTIMO-CARATTERE-SCRITTO**************
+       console.x++ ;
+
+     vga_cursor_setposition (console.x, console.y);
+}
+
+/*
+.--------------------------------------------------------------.
+| vga_console_SetBuffer | inizializzazione della console.      |
+'--------------------------------------------------------------' */
+void 
+vga_console_SetBuffer()
+{
+    vga_buffer_set();
+}
+
+/*
+.-----------------------------------------------------------------.
+| Libera l'ultima riga del buffer VGA posizionandosi con          |
+| l'offset al primo byte della seconda riga, e poi copiando       |
+| carattere per carattere da quella posizione all'ultima,         |
+| alla riga precedente e nella medesima posizione.                |
+'-----------------------------------------------------------------' */
+void
+vga_console_ScrollBuffer()
+{
+     /*
+     .--------------------------------------------------------.
+     | Posizione il cursore all'inizio della riga precedente, |
+     | appena liberata dallo scrolling all'insu'.             |
+     '--------------------------------------------------------' */
+     if ( console.y > 0 ) {
+          console.x = 0 ;
+          console.y = VGA_DIM_Y - 1;
+     }
+
+     vga_buffer_scroll();
+}
+
+/*
+.-----------------------------------------------.
+| vga_putchar | scrive un carattere nell'area   |
+| di memoria vga, che parte all'indirizzo       |
+| 0xB8000.                                      |
+'-----------------------------------------------'*/
+int
+vga_console_putchar(int c)
+{
+     volatile char *video = (volatile char*) 0xB8000;
+
+     unsigned short int offset ;
+
+     /*
+     .-------------------------------.
+     | Va a capo per Carriage Return |
+     '-------------------------------' */
+     if (c == '\n') {
+        console.x=0;
+        console.y++;
+     };
+
+     /*
+     .-----------------------------------------------.
+     | Elimina dal buffer un carattere per BACKSPACE |
+     '-----------------------------------------------' */
+     if ( c == '\b' )
+     {
+        if ( console.x > 0 ) {
+             console.x--;
+        }
+
+        //============ scrive un carattere / attributo alla posizione x,y ============
+
+        /* Calcola l'Offset nell'area VGA */
+        offset = vga_coordinate2offset (console.x, console.y);
+
+        /* Scrive il blank in memoria VGA alla posizione offset per cancellare l'ultimo accodato */
+        video[offset]     = ' '   ;
+        video[offset + 1] = vga_color2attribute(console.font_color_background, console.font_color_foreground) ;
+     };
+
+     /*
+     .-------------------------------------------.
+     | Accoda nel buffer il carattere stampabile |
+     '-------------------------------------------' */
+     if ( c != '\n' && c != '\b' )
+     {
+        //============ scrive un carattere / attributo alla posizione x,y ============
+
+        /* Calcola l'Offset nell'area VGA */
+        offset = vga_coordinate2offset (console.x, console.y);
+
+        /* Scrive il carattere in memoria VGA alla posizione offset */
+        video[offset]     = c    ;
+        video[offset + 1] = vga_color2attribute(console.font_color_background, console.font_color_foreground) ;
+
+        /*
+        .---------------------------------------------------------.
+        | Se il cursore non e' ancora a fine riga, allora sposta  |
+        | allora sposta il curso avanti di una posizione per il   |
+        | prossimo carattere. In caso contrario sposta il cursore |
+        | alla riga successiva, in prima posizione.               |
+        '---------------------------------------------------------' */
+        if ( console.x < VGA_DIM_X - 1 ) {
+             console.x++;
+        }
+        else
+        {
+             console.x = 0;
+             console.y++;
+        }
+     }
+
+     /*
+     .----------------------------------------------------------------------.
+     | effettua lo scroll quando il cursore raggiunge la riga VGA_DIM_Y + 1 |
+     '----------------------------------------------------------------------' */
+     if ( console.y >= VGA_DIM_Y )
+          vga_console_ScrollBuffer();
+
+     /*
+     .---------------------------------------------------.
+     | effettua il riposizionamento del cursore hardware |
+     '---------------------------------------------------' */
+     vga_cursor_setposition (console.x, console.y);
+
+     return 0 ;
+}
+
+/*
+.===============================================================.
+|                                                               |
+|                           D R I V E R                         |
+|                                                               |
+'===============================================================' */
 
 /*
 .----------------------------------------------------.
 | Converte una coppia di coordinate in               |
 | offset considerando come numero di colonna 80      |
-| e senza numero massimo di righe.                   | 
+| e senza numero massimo di righe.                   |
 '----------------------------------------------------' */
-int 
+int
 vga_coordinate2offset ( int x, int y )
 {
      return (y * VGA_DIM_X + x) * 2 ;
@@ -72,14 +288,14 @@ vga_coordinate2offset ( int x, int y )
 | Converte l'offset nelle cordinate             |
 | considerando come numero di colonne 80        |
 | e senza numero massimo di righe               |
-'-----------------------------------------------'*/ 
-tcoordinate 
+'-----------------------------------------------'*/
+tcoordinate
 vga_offset2coordinate ( unsigned short int offset )
 {
      tcoordinate coordinate ;
 
      coordinate.x = offset / VGA_DIM_X ;
-     coordinate.y = offset % VGA_DIM_X ;  
+     coordinate.y = offset % VGA_DIM_X ;
 
      return coordinate ;
 }
@@ -90,7 +306,7 @@ vga_offset2coordinate ( unsigned short int offset )
 | vga nei due campi colore: background e        |
 | foreground.                                   |
 '-----------------------------------------------'*/
-tcolor 
+tcolor
 vga_attribute2color(unsigned char attribute)
 {
       /* L'attributo contiene sia il valore del background e
@@ -119,7 +335,7 @@ vga_attribute2color(unsigned char attribute)
            0000|0101 (shift di 4 bit | << 4
             FG   BG
 
-           Risultato finale : Background = 00000101 [5] 
+           Risultato finale : Background = 00000101 [5]
 
         b) Per il foreground, sara' necessario il solo mascheramento
            questa volta per 0f, per annullare il background
@@ -137,7 +353,7 @@ vga_attribute2color(unsigned char attribute)
 
      tcolor color ;
 
-     color.font_color_background = attribute ; 
+     color.font_color_background = attribute ;
      color.font_color_background = (color.font_color_background & 0xF0) << 4 ;
 
      color.font_color_foreground = attribute ;
@@ -152,7 +368,7 @@ vga_attribute2color(unsigned char attribute)
 | un unico byte: background color nel semibyte  |
 | alto e foreground color nel byte basso.       |
 '-----------------------------------------------' */
-unsigned char 
+unsigned char
 vga_color2attribute(unsigned char font_color_background, unsigned char font_color_foreground)
 {
      /* Scrive l'attributo colore del carattere alla posizione
@@ -186,156 +402,6 @@ vga_color2attribute(unsigned char font_color_background, unsigned char font_colo
      return font_color_background << 4 | font_color_foreground ;
 }
 
-
-/*
-.-----------------------------------------------.
-| vga_buffer_init() | inizializzazione del      |
-| buffer VGA da console.buffer.                 |
-| Non va bene! Solo test... perche' la console  |
-| se usa buffer non puo essere solamente di     |
-| inizializzazione, non ha senso.. a questo     |
-| conviene il carattere di inizializzazione     |
-| anziche' un intero buffer con caratteri       |
-| tutti uguali.                                 |
-'-----------------------------------------------' */
-void 
-vga_buffer_init() 
-{
-     volatile char *video =(volatile char*) 0xB8000;
-     
-     /*
-      * Inizializza il buffer VGA (di dimensioni
-      * DIM_VGA_X*DIM_VGA_Y) di un carattere editabile,
-      * come ad esempio un BLANK. Quest'operazione e'
-      * necessaria se si e' ad esempio in una modalita'
-      * testuale, in cui e' possibile utilizzare il cursore
-      * hardware, perche' questo non appare ad una specifica
-      * posizione, se e' presente ad esempio un null o
-      * altro carattere non editabile, e tu impazzisci
-      * a capire perche' :X   */
-     for ( unsigned short int offset=0; offset<=VGA_DIM_X*VGA_DIM_Y*2; offset=offset+2 ) {
-          video[offset]     = ' ' ;
-          video[offset + 1] = vga_color2attribute(console.font_color_background, console.font_color_foreground) ;
-     }         
-}
-
-
-/*
-.-----------------------------------------------.
-| vga_putchar | scrive un carattere nell'area   |
-| di memoria vga, che parte all'indirizzo       |
-| 0xB8000.                                      |
-'-----------------------------------------------'*/
-int 
-vga_putchar(int c)
-{
-     volatile char *video = (volatile char*) 0xB8000;
-
-     unsigned short int offset ;
-
-     /* Va a capo per Carriage Return */
-     if (c == '\n') {
-        console.x=0;
-        console.y++;
-     }
-     else 
-     {
-        /* Calcola l'Offset nell'area VGA */
-        offset = vga_coordinate2offset (console.x, console.y);
-
-        /* Scrive il carattere in memoria VGA alla posizione offset */
-        video[offset]     = c    ;
-        video[offset + 1] = vga_color2attribute(console.font_color_background, console.font_color_foreground) ;
-
-        /* Se il cursore non e' ancora a fine riga,
-           allora sposta il curso avanti di una posizione
-           per il prossimo carattere. In caso contrario
-           sposta il cursore alla riga successiva, in prima
-           posizione */ 
-        if ( console.x < VGA_DIM_X - 1 ) { 
-             console.x++;
-        }
-        else
-        {
-             console.x = 0;
-             console.y++;
-        }
-     }
-
-     /* effettua lo scroll quando il cursore raggiunge
-        la riga VGA_DIM_Y + 1. */
-     if ( console.y >= VGA_DIM_Y )
-          vga_video_scroll();
-
-     return 0 ;
-}
-
-/*
-.-----------------------------------------------------------------.
-| Libera l'ultima riga del buffer VGA posizionandosi con          |
-| l'offset al primo byte della seconda riga, e poi copiando       |
-| carattere per carattere da quella posizione all'ultima,         |
-| alla riga precedente e nella medesima posizione.                |
-'-----------------------------------------------------------------' */ 
-void 
-vga_video_scroll()
-{
-     volatile char *video = (volatile char *)0xB8000;
-
-     /* Determina il primo byte della seconda riga (lunghezza riga) */
-     unsigned short int offset = VGA_DIM_X * 2 ;
-
-     /* Determina l'ultimo byte del buffer */
-     unsigned short int offset_fin = VGA_DIM_X*2 * VGA_DIM_Y ;     
-
-     /* dalla seconda riga - sposta ogni byte nella medesima 
-        posizione, ma alla riga precedente */ 
-     while (offset < offset_fin ) 
-     {
-            video[offset - VGA_DIM_X*2] = video[offset] ;
-            offset++;
-     }
-
-     /* sposta l'offset da fine buffer VGA (offset_fin) 
-        ad inizio ultima riga (offset_fin - VGA_DIM_X*2)
-        impostando lungo la strada nei NULL. Quindi 
-        pulisce l'ultima riga, che intanto con lo scroll
-        all'insu' si e' liberata. */ 
-     while (offset > (offset_fin - VGA_DIM_X*2)) {
-       offset-- ;
-       video[offset] = '\0' ;
-     };
-         
-     /* Posizione il cursore all'inizio della riga precedente,
-        appena liberata dallo scrolling all'insu'. */             
-     if ( console.y > 0 ) {
-          console.x = 0 ;
-          console.y = VGA_DIM_Y - 1; 
-     }
-}
-
-/*
-.---------------------------------------------------------------.
-| Imposta i colori di default.                                  |
-'---------------------------------------------------------------' */
-void 
-vga_console_setcolor (unsigned char font_color_background, unsigned char font_color_foreground)
-{
-     console.font_color_background = font_color_background ;
-     console.font_color_foreground = font_color_foreground ; 
-}
-
-/*
-.-------------------------------------------------------.
-| Imposta la posizione del cursore software             |
-'-------------------------------------------------------' */ 
-void 
-vga_console_setposition (int x, int y)
-{
-     console.x = x ;
-     console.y = y ;
-}
-
 /* 
 .----------------------------------------------------.
 | Legge gli attributo di una cella                   |
@@ -350,8 +416,10 @@ vga_font_getcolor (int x, int y)
      unsigned short int offset = vga_coordinate2offset ( x, y ) ; 
 
      /*
-     spacchetta l'attributo nei due colori, per 
-     background e foreground */ 
+     .--------------------------------------------.
+     | spacchetta l'attributo nei due colori, per | 
+     | background e foreground                    |
+     '--------------------------------------------' */ 
      return vga_attribute2color( video[offset+1] ) ; 
 }
 
@@ -504,6 +572,86 @@ vga_cursor_setposition (int x, int y)
     device_write ( &vga_dev, 0x3D5, (unsigned char)(offset & 0xFF) );  
 }
 
+/*
+.-----------------------------------------------.
+| vga_buffer_set() | inizializzazione del       |
+| buffer VGA da console.buffer.                 |
+| Non va bene! Solo test... perche' la console  |
+| se usa buffer non puo essere solamente di     |
+| inizializzazione, non ha senso.. a questo     |
+| conviene il carattere di inizializzazione     |
+| anziche' un intero buffer con caratteri       |
+| tutti uguali.                                 |
+'-----------------------------------------------' */
+void
+vga_buffer_set()
+{
+     volatile char *video =(volatile char*) 0xB8000;
+
+     /*
+      * Inizializza il buffer VGA (di dimensioni
+      * DIM_VGA_X*DIM_VGA_Y) di un carattere editabile,
+      * come ad esempio un BLANK. Quest'operazione e'
+      * necessaria se si e' ad esempio in una modalita'
+      * testuale, in cui e' possibile utilizzare il cursore
+      * hardware, perche' questo non appare ad una specifica
+      * posizione, se e' presente ad esempio un null o
+      * altro carattere non editabile, e tu impazzisci
+      * a capire perche' :X   */
+     for ( unsigned short int offset=0; offset<=VGA_DIM_X*VGA_DIM_Y*2; offset=offset+2 ) {
+          video[offset]     = ' ' ;
+          video[offset + 1] = vga_color2attribute(console.font_color_background, console.font_color_foreground) ;
+     }
+}
+
+/*
+.-----------------------------------------------------------------.
+| Libera l'ultima riga del buffer VGA posizionandosi con          |
+| l'offset al primo byte della seconda riga, e poi copiando       |
+| carattere per carattere da quella posizione all'ultima,         |
+| alla riga precedente e nella medesima posizione.                |
+'-----------------------------------------------------------------' */
+void
+vga_buffer_scroll()
+{
+     volatile char *video = (volatile char *)0xB8000;
+
+     /*
+     .-------------------------------------------------------------.
+     | Determina il primo byte della seconda riga (lunghezza riga) |
+     '-------------------------------------------------------------' */
+     unsigned short int offset = VGA_DIM_X * 2 ;
+
+     /*
+     .------------------------------------.
+     | Determina l'ultimo byte del buffer |
+     '------------------------------------' */
+     unsigned short int offset_fin = VGA_DIM_X*2 * VGA_DIM_Y ;
+
+     /*
+     .------------------------------------------------------.
+     | Dalla seconda riga - sposta ogni byte nella medesima |
+     | posizione, ma alla riga precedente                   |
+     '------------------------------------------------------' */
+     while (offset < offset_fin )
+     {
+         video[offset - VGA_DIM_X*2] = video[offset] ;
+         offset++;
+     }
+
+     /*
+     .--------------------------------------------------.
+     | sposta l'offset da fine buffer VGA (offset_fin)  |
+     | ad inizio ultima riga (offset_fin - VGA_DIM_X*2) |
+     | impostando lungo la strada nei NULL. Quindi      |
+     | pulisce l'ultima riga, che intanto con lo scroll |
+     | all'insu' si e' liberata.                        |
+     '--------------------------------------------------' */
+     while (offset > (offset_fin - VGA_DIM_X*2)) {
+       offset-- ;
+       video[offset] = '\0' ;
+     };
+}
 
 /* :::... EOF */ 
 

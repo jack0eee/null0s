@@ -17,7 +17,7 @@ void vgaDriverTest()
      .----------------------------------------.
      | Inizializzazione struttura Console VGA |
      '----------------------------------------' */
-     vga_console_setposition (0,5);
+     vga_console_CursorSetPosition (0,5);
 //ERRvga_cursor_enable (0, 15);
 
      /*     
@@ -31,9 +31,9 @@ void vgaDriverTest()
      puts("[riga-05]+123456789+123456789+123456789+123456789+123456789+123456789+123456789+");
      puts("[riga-06]+123456789+123456789+123456789+123456789+123456789+123456789+123456789+");
 
-     vga_console_setcolor ( VGA_COLOR_CYAN, VGA_COLOR_YELLOW );
+     vga_console_SetColor ( VGA_COLOR_CYAN, VGA_COLOR_YELLOW );
      puts("[riga-07]+123456789+123456789+123456789+123456789+123456789+123456789+123456789+");
-     vga_console_setcolor ( VGA_COLOR_BLACK, VGA_COLOR_YELLOW );
+     vga_console_SetColor ( VGA_COLOR_BLACK, VGA_COLOR_YELLOW );
 /*
      puts("[riga-08]+123456789+123456789+123456789+123456789+123456789+123456789+123456789+");
      puts("[riga-09]+123456789+123456789+123456789+123456789+123456789+123456789+123456789+");
@@ -59,18 +59,18 @@ void vgaDriverTest()
      puts("[riga-29]+123456789+123456789+123456789+123456789+123456789+123456789+123456789+");
      puts("[riga-30]+123456789+123456789+123456789+123456789+123456789+123456789+123456789+");
 */
-     vga_console_setcolor ( VGA_COLOR_RED, VGA_COLOR_YELLOW );
+     vga_console_SetColor ( VGA_COLOR_RED, VGA_COLOR_YELLOW );
      puts("< ULTIMA | ");
-     vga_console_setcolor ( VGA_COLOR_BLACK, VGA_COLOR_YELLOW );
+     vga_console_SetColor ( VGA_COLOR_BLACK, VGA_COLOR_YELLOW );
 
      puts("ULTIMISSIMA | ");
 
-     vga_console_setcolor ( VGA_COLOR_GREEN, VGA_COLOR_YELLOW );
+     vga_console_SetColor ( VGA_COLOR_GREEN, VGA_COLOR_YELLOW );
      puts("STRAAAAAAAAAAAAAAAAAAAAAAAAAAULTIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
-     vga_console_setcolor ( VGA_COLOR_BLACK, VGA_COLOR_YELLOW );
+     vga_console_SetColor ( VGA_COLOR_BLACK, VGA_COLOR_YELLOW );
 
-     vga_console_setposition (50,23);
-     vga_console_setcolor ( VGA_COLOR_MAGENDA, VGA_COLOR_YELLOW );
+     vga_console_CursorSetPosition (50,23);
+     vga_console_SetColor ( VGA_COLOR_MAGENDA, VGA_COLOR_YELLOW );
      puts("<END>");
 }
 

@@ -75,32 +75,33 @@
 |                                                                     | 
 |  API :                                                              |
 |                                                                     |
-|  UTILITY CONVERSIONE                                                |
+|  CONSOLE VIRTUALE                                                   |
+|  vga_console_Init()                                                 |
+|  vga_console_SetColor (background, foreground)                      | --- non fa riferimento alla vga_setcolor
+| *vga_console_GetColor()                                            *|
+|  vga_console_CursorEnable (start, end)                              |
+|  vga_console_CursorDisable ()                                       |
+|  vga_console_CursorSetPosition (x, y)                               |
+| *vga_console_CursorGetPosition()                                   *|
+|  vga_console_CursorLeftPosition()                                   |
+|  vga_console_CursorRightPosition()                                  |
+|  vga_console_SetBuffer                                              |
+|  vga_console_ScrollBuffer                                           |
+|  vga_console_putchar(c)                                             |
+| *vga_console_getchar()                                             *| --- portare fuori vga_driver
+|                                                                     |
+|  VGA_DRIVER                                                         |
 |  vga_coordinate2offset (x, y)                                       |
 |  vga_offset2coordinate (offset)                                     |
 |  vga_attribute2color (attribute)                                    |
 |  vga_color2attribute(background,foreground)                         |
-|                                                                     |
-|  CONSOLE VIRTUALE                                                   |
-|  vga_console_init()                                       console   |
-|  vga_console_setcolor (background, foreground)            console   |
-| *vga_console_getcolor()                                   console  *|
-|  vga_console_setposition (x, y)                           console   |
-| *vga_console_getposition()                                console  *|
-|                                                                     |
-|  BUFFER HARDWARE/VIRTUALIZZATO (offset e attributi)                 |
-|  vga_buffer_init()                                  vga | console   |
-|  vga_putchar(c)                                     vga | console   |
-| *vga_getchar()                                      vga | console  *|
-|  vga_video_scroll()                                 vga             |
-|  vga_font_getcolor (x, y)                           vga             |
-|  vga_font_setcolor (background, foreground, x, y)   vga             |
-|                                                                     |
-|  CURSORE HARDWARE                                                   |
-|  vga_cursor_enable (start, end)                     vga             |
-|  vga_cursor_disable ()                              vga            *|
-|  vga_cursor_setposition (x, y)                      vga             |
-|                                                                     |
+|  vga_font_getcolor (x, y)                                           |
+|  vga_font_setcolor (background, foreground, x, y)                   |
+|  vga_cursor_enable (start, end)                                     |
+|  vga_cursor_disable ()                                             *|
+|  vga_cursor_setposition (x, y)                                      |
+|  vga_buffer_set()                                                   |
+|  vga_buffer_scroll()                                                |
 |                                                                     |
 '---------------------------------------------------------------------' */ 
 
@@ -183,34 +184,6 @@ typedef struct {
 | byte, in cui la ognuno dei 2 colori occupa 4bit.                          | 
 '---------------------------------------------------------------------------' */
 
-/*
-.---------------------------------------------------------------------.
-| vga_coordinate2offset | Converte una coordinata video in offset VGA | 
-'---------------------------------------------------------------------' */
-int 
-vga_coordinate2offset ( int x, int y );
-
-/*
-.---------------------------------------------------------------------.
-| vga_offset2coordinate | Converte un offset VGA in coordinata video  |
-'---------------------------------------------------------------------' */
-tcoordinate 
-vga_offset2coordinate ( unsigned short int offset ) ;
-
-/*
-.--------------------------------------------------------------------------.
-| vga_attribute2color | Converte l'attributo VGA in 2 campi colore : BG/FG |
-'--------------------------------------------------------------------------' */
-tcolor 
-vga_attribute2color(unsigned char attribute);
-
-/*
-.-----------------------------------------------------------------------.
-| vga_color2attribute | Converte 2 campi colore BG/FG in attributo VGA  |
-'-----------------------------------------------------------------------' */
-unsigned char 
-vga_color2attribute(unsigned char font_color_background, unsigned char font_color_foreground);
-
 
 
 /*
@@ -234,25 +207,74 @@ vga_color2attribute(unsigned char font_color_background, unsigned char font_colo
 '--------------------------------------------------------------------' */
 
 /*
-.--------------------------------------------------------------.
-| vga_concole_init | inizializzazione della struttura console  |
-'--------------------------------------------------------------' */
+.----------------------------------------------------.
+| vga_console_Init | inizializzazione della console  |
+'----------------------------------------------------' */
 void 
-vga_console_init();
+vga_console_Init();
 
 /*
 .-----------------------------------------------------------------.
-| vga_console_setcolor | Valorizza il colore di default di FG/BG  |
+| vga_console_SetColor | Valorizza il colore di default di FG/BG  |
 '-----------------------------------------------------------------' */
 void 
-vga_console_setcolor (unsigned char font_color_background, unsigned char font_color_foreground);
+vga_console_SetColor (unsigned char font_color_background, unsigned char font_color_foreground);
+
+/*
+.---------------------------------------------------------------.
+| vga_console_CursorEnable | Abilita ii cursore                 |
+'---------------------------------------------------------------' */
+void
+vga_console_CursorEnable (unsigned char start, unsigned char end);
+
+/*
+.-----------------------------------------------------.
+| vga_console_CursorDisable | Disabilita il cursore   |
+'-----------------------------------------------------' */
+void
+vga_console_CursorDisable ();
 
 /*
 .--------------------------------------------------------------------.
 | vga_console_setposition | Posizione alle coordinate X,Y il cursose |
 '--------------------------------------------------------------------' */
 void 
-vga_console_setposition (int x, int y);
+vga_console_CursorSetPosition (int x, int y);
+
+/*
+.-----------------------------------------------------------------.
+| Imposta la posizione precedente del cursore software sulla riga |
+'-----------------------------------------------------------------' */
+void
+vga_console_CursorLeftPosition ();
+
+/*
+.-----------------------------------------------------------------.
+| Imposta la posizione successiva del cursore software sulla riga |
+'-----------------------------------------------------------------' */
+void
+vga_console_CursorRightPosition ();
+
+/*
+.--------------------------------------------------------------.
+| vga_console_SetBuffer | inizializzazione della console.      |
+'--------------------------------------------------------------' */
+void
+vga_console_SetBuffer();
+
+/*
+.------------------------------------------------------------------------.
+| vga_console_BufferScroll | elimina prima riga e ne ricava una libera   |
+'------------------------------------------------------------------------' */
+void
+vga_console_ScrollBuffer();
+
+/*
+.-----------------------------------------------------.
+| vga_putchar | Stampa un carattere nella console.    |
+'-----------------------------------------------------' */
+int
+vga_console_putchar ( int c );
 
 
 
@@ -268,11 +290,32 @@ vga_console_setposition (int x, int y);
 '--------------------------------------------------------------------' */
 
 /*
-.----------------------------------------------------------------------.
-| vga_buffer_init | inizializzazione del buffer VGA (valore+attributo) |
-'----------------------------------------------------------------------' */
-void
-vga_buffer_init();
+.---------------------------------------------------------------------.
+| vga_coordinate2offset | Converte una coordinata video in offset VGA |
+'---------------------------------------------------------------------' */
+int
+vga_coordinate2offset ( int x, int y );
+
+/*
+.---------------------------------------------------------------------.
+| vga_offset2coordinate | Converte un offset VGA in coordinata video  |
+'---------------------------------------------------------------------' */
+tcoordinate
+vga_offset2coordinate ( unsigned short int offset ) ;
+
+/*
+.--------------------------------------------------------------------------.
+| vga_attribute2color | Converte l'attributo VGA in 2 campi colore : BG/FG |
+'--------------------------------------------------------------------------' */
+tcolor
+vga_attribute2color(unsigned char attribute);
+
+/*
+.-----------------------------------------------------------------------.
+| vga_color2attribute | Converte 2 campi colore BG/FG in attributo VGA  |
+'-----------------------------------------------------------------------' */
+unsigned char
+vga_color2attribute(unsigned char font_color_background, unsigned char font_color_foreground);
 
 /*
 .--------------------------------------------------------------------.
@@ -288,29 +331,7 @@ vga_font_getcolor (int x, int y);
 void 
 vga_font_setcolor ( unsigned char font_color_background, unsigned char font_color_foreground, int x, int y ); 
 
-/*
-.-------------------------------------------------------------.
-| vga_putchar | Stampa un carattere nel buffer VGA. Ha il     |
-|               medesimo prototipo della putchar ANSI C99 di  |
-|               libc, quindi non e' permesso il passaggio ne  |
-|               dell'attributo, ne tantomeno dell'Offset.     |
-'-------------------------------------------------------------' */ 
-int 
-vga_putchar ( int c );
 
-/*
-.-------------------------------------------------------------.
-| vga_video_scroll | Libera l'ultima riga del buffer VGA      |
-|                    posizionandosi con l'offset al primo     |
-|                    byte della seconda riga, e poi copiando  |
-|                    carattere per carattere da quella        |
-|                    posizione all'ultima. Il risultato       |
-|                    visibile e che tutte le righe vanno in   |
-|                    su, eliminando quindi la prima e         |
-|                    liberando l'ultima.                      |
-'-------------------------------------------------------------' */
-void 
-vga_video_scroll();
 
 
 
@@ -324,6 +345,20 @@ vga_video_scroll();
 | non editabili molto probabilmente, perche' in tal caso il cursore.  | 
 | non e' apparso.                                                     |
 '---------------------------------------------------------------------' */
+
+/*
+.--------------------------------------------------------------------.
+| vga_font_getcolor | Legge il colore BG/FG di una coordinata video. |
+'--------------------------------------------------------------------' */
+tcolor
+vga_font_getcolor (int x, int y);
+
+/*
+.---------------------------------------------------------------------.
+| vga_font_setcolor | Setta il colore BG/FG per una coordinata video. |
+'---------------------------------------------------------------------' */
+void
+vga_font_setcolor ( unsigned char font_color_background, unsigned char font_color_foreground, int x, int y );
  
 /*
 .-------------------------------------------------------------------------.
@@ -346,6 +381,19 @@ vga_cursor_disable ();
 void 
 vga_cursor_setposition (int x, int y); 
 
+/*
+.----------------------------------------------------------------------.
+| vga_buffer_set | inizializzazione del buffer VGA (valore+attributo)  |
+'----------------------------------------------------------------------' */
+void
+vga_buffer_set();
+
+/*
+.-----------------------------------------------------------------.
+| vga_buffer_scroll | elimina prima riga e ne ricava una libera   |
+'-----------------------------------------------------------------' */
+void
+vga_buffer_scroll();
 
 #endif
 

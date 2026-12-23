@@ -21,29 +21,29 @@
 #include "ps2DriverTest.h"
 #include "rtcDriverTest.h"
 
-// #include "multiboot.h"
+/*
+#include "multiboot.h" */
 
+
+#define KERNEL_VERSION  "0.1" 
 
 void kmain(uint32_t magic, uint32_t mbi_addr)
 {
-     char *banner = "null0s 0.1 starting...\n" ;
+     char *banner = "null0s " KERNEL_VERSION " starting...\n" ;
 
      /*
      .----------------------------------------.
      | Inizializzazione struttura Console VGA |
      '----------------------------------------' */
-     vga_console_init();
-     vga_buffer_init();
+     vga_console_Init();
 
      /*
      .------------------------------------------.
      |              Banner null0s               |
      '------------------------------------------' */
-     //vga_console_setposition (0,0);
-     //vga_console_setcolor ( VGA_COLOR_BLUE, VGA_COLOR_WHITE);
      printf("%s", banner);
 
-     //vga_cursor_enable (0, 15);
+     printf("VGA init... [OK]");
 
      /*
      .---------------------------------------------------------.

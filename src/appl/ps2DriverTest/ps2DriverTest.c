@@ -265,75 +265,91 @@ ps2DriverTest_printScancodeType2 ( uint8_t scancode )
 
        static const keymap_entry_t keymap_it[] =
        {
-           { 0x1C,  'a',  'A',   0,   0 },
-           { 0x32,  'b',  'B',   0,   0 },
-           { 0x21,  'c',  'C',   0,   0 },
-           { 0x23,  'd',  'D',   0,   0 },
-           { 0x24,  'e',  'E',   0,   0 },
-           { 0x2B,  'f',  'F',   0,   0 },
-           { 0x34,  'g',  'G',   0,   0 },
-           { 0x33,  'h',  'H',   0,   0 },
-           { 0x43,  'i',  'I',   0,   0 },
-           { 0x3B,  'j',  'J',   0,   0 },
-           { 0x42,  'k',  'K',   0,   0 },
-           { 0x4B,  'l',  'L',   0,   0 },
-           { 0x3A,  'm',  'M',   0,   0 },
-           { 0x31,  'n',  'N',   0,   0 },
-           { 0x44,  'o',  'O',   0,   0 },
-           { 0x4D,  'p',  'P',   0,   0 },
-           { 0x15,  'q',  'Q',   0,   0 },
-           { 0x2D,  'r',  'R',   0,   0 },
-           { 0x1B,  's',  'S',   0,   0 },
-           { 0x2C,  't',  'T',   0,   0 },
-           { 0x3C,  'u',  'U',   0,   0 },
-           { 0x2A,  'v',  'V',   0,   0 },
-           { 0x22,  'x',  'X',   0,   0 }, 
-           { 0x1D,  'w',  'W',   0,   0 },
-           { 0x35,  'y',  'Y',   0,   0 },
-           { 0x1A,  'z',  'Z',   0,   0 },
+           { 0x1C,  'a',  'A',    0,    0 },
+           { 0x32,  'b',  'B',    0,    0 },
+           { 0x21,  'c',  'C',    0,    0 },
+           { 0x23,  'd',  'D',    0,    0 },
+           { 0x24,  'e',  'E',    0,    0 },
+           { 0x2B,  'f',  'F',    0,    0 },
+           { 0x34,  'g',  'G',    0,    0 },
+           { 0x33,  'h',  'H',    0,    0 },
+           { 0x43,  'i',  'I',    0,    0 },
+           { 0x3B,  'j',  'J',    0,    0 },
+           { 0x42,  'k',  'K',    0,    0 },
+           { 0x4B,  'l',  'L',    0,    0 },
+           { 0x3A,  'm',  'M',    0,    0 },
+           { 0x31,  'n',  'N',    0,    0 },
+           { 0x44,  'o',  'O',    0,    0 },
+           { 0x4D,  'p',  'P',    0,    0 },
+           { 0x15,  'q',  'Q',    0,    0 },
+           { 0x2D,  'r',  'R',    0,    0 },
+           { 0x1B,  's',  'S',    0,    0 },
+           { 0x2C,  't',  'T',    0,    0 },
+           { 0x3C,  'u',  'U',    0,    0 },
+           { 0x2A,  'v',  'V',    0,    0 },
+           { 0x22,  'x',  'X',    0,    0 }, 
+           { 0x1D,  'w',  'W',    0,    0 },
+           { 0x35,  'y',  'Y',    0,    0 },
+           { 0x1A,  'z',  'Z',    0,    0 },
 
-           { 0x45,  '0',  '=',   0,   0 },
-           { 0x16,  '1',  '!',   0,   0 },
-           { 0x1e,  '2',  '"',   0,   0 },
-           { 0x26,  '3', 0x9c,   0,   0 },  // lira
-           { 0x25,  '4',  '$',   0,   0 },
-           { 0x2e,  '5',  '%',   0,   0 },
-           { 0x36,  '6',  '&',   0,   0 },
-           { 0x3d,  '7',  '/',   0,   0 },
-           { 0x3e,  '8',  '(',   0,   0 },
-           { 0x46,  '9',  ')',   0,   0 },
+           { 0x45,  '0',  '=',    0,    0 },
+           { 0x16,  '1',  '!',    0,    0 },
+           { 0x1e,  '2',  '"',    0,    0 },
+           { 0x26,  '3', 0x9c,    0,    0 },  // lira
+           { 0x25,  '4',  '$',    0,    0 },
+           { 0x2e,  '5',  '%',    0,    0 },
+           { 0x36,  '6',  '&',    0,    0 },
+           { 0x3d,  '7',  '/',    0,    0 },
+           { 0x3e,  '8',  '(',    0,    0 },
+           { 0x46,  '9',  ')',    0,    0 },
 
-           { 0x05,    0,    0,   0,   0 },    // Fn + F1 
-           { 0x06,    0,    0,   0,   0 },    // Fn + F2
-           { 0x04,    0,    0,   0,   0 },    // Fn + F3 
-           { 0x0C,    0,    0,   0,   0 },    // Fn + F4 
-           { 0x03,    0,    0,   0,   0 },    // Fn + F5 
-           { 0x0B,    0,    0,   0,   0 },    // Fn + F6 
-           { 0x83,    0,    0,   0,   0 },    // Fn + F7
-           { 0x0A,    0,    0,   0,   0 },    // Fn + F8 
-           { 0x01,    0,    0,   0,   0 },    // Fn + F9 
-           { 0x09,    0,    0,   0,   0 },    // Fn + F10
-           { 0x78,    0,    0,   0,   0 },    // Fn + F11
-           { 0x07,    0,    0,   0,   0 },    // Fn + F12
+           { 0x4e, '\'',  '?',    0,    0 },
+           { 0x55,    0,  '^',    0,    0 },    // manca : i accentata
+           { 0x54,    0,    0,  '[',  '{' },    // manca : accentata-dxsx, e accentata-sxdx
+           { 0x5B,  '+',  '*',  ']',  '}' },      
 
-           { 0x4e, '\'',  '?',   0,   0 },
-           { 0x55,  '*',  '^',   0,   0 },    // manca : i accentata
-           { 0x54,  '*',  '*', '[', '{' },    // manca : e accenata, e accentata
-           { 0x5B,  '+',  '*', ']', '}' },    //  
+           { 0x4C,    0,    0,  '@',    0 },    // manca : o accentata, c francese 
+           { 0x52,    0, 0xf8,  '#',    0 },    // manca : a accentata 
+           { 0x5D,    0, 0x15,    0,    0 },    // manca : u accentata    
 
-           { 0x4C,  '*',  '*', '@',   0 },    // manca : o accentata, c francese 
-           { 0x52,  '*', 0xf8, '#',   0 },    // manca : a accentata 
-           { 0x5D,  '*', 0x15,   0,   0 },    // u accentata    
+           { 0x61,  '<',  '>',    0,    0 },
+           { 0x41,  ',',  ';',    0,    0 },
+           { 0x49,  '.',  ':',    0,    0 },
+           { 0x4A,  '-',  '_',    0,    0 },
 
-           { 0x61,  '<',  '>',   0,   0 },
-           { 0x41,  ',',  ';',   0,   0 },
-           { 0x49,  '.',  ':',   0,   0 },
-           { 0x4A,  '-',  '_',   0,   0 },
+           { 0x29,  ' ',  ' ',  ' ',  ' ' },    // SPACE
+           { 0x5A, '\n', '\n', '\n', '\n' },    // ENTER
+           { 0x66, '\b', '\b', '\b', '\b' },    // BACKSPACE
 
-           { 0x29,  ' ',  ' ', ' ', ' ' },    // SPACE
-           { 0x5A, '\n', '\n', '*', ' ' },    // ENTER
+           { 0x14,    0,    0,    0,    0 },    // CTRL
+           { 0x76,    0,    0,    0,    0 },    // ESC
+           { 0x6C,    0,    0,    0,    0 },    // HOME
+           { 0x69,    0,    0,    0,    0 },    // END
+           { 0x70,    0,    0,    0,    0 },    // INS
+           { 0x71,    0,    0,    0,    0 },    // CANC
+           { 0x1F,    0,    0,    0,    0 },    // WINDOWS
+           { 0x7C,    0,    0,    0,    0 },    // STAMP 
+           { 0x7D,    0,    0,    0,    0 },    // PAGEUP 
+           { 0x7A,    0,    0,    0,    0 },    // PAGEDOWN
+           { 0x6B,    0,    0,    0,    0 },    // LEFT
+           { 0x74,    0,    0,    0,    0 },    // RIGHT
+           { 0x75,    0,    0,    0,    0 },    // UP 
+           { 0x72,    0,    0,    0,    0 },    // DOWN
 
-           { 0x99,    0,    0,   0,   0 },
+           { 0x05,    0,    0,    0,    0 },    // Fn + F1
+           { 0x06,    0,    0,    0,    0 },    // Fn + F2
+           { 0x04,    0,    0,    0,    0 },    // Fn + F3
+           { 0x0C,    0,    0,    0,    0 },    // Fn + F4
+           { 0x03,    0,    0,    0,    0 },    // Fn + F5
+           { 0x0B,    0,    0,    0,    0 },    // Fn + F6
+           { 0x83,    0,    0,    0,    0 },    // Fn + F7
+           { 0x0A,    0,    0,    0,    0 },    // Fn + F8
+           { 0x01,    0,    0,    0,    0 },    // Fn + F9
+           { 0x09,    0,    0,    0,    0 },    // Fn + F10
+           { 0x78,    0,    0,    0,    0 },    // Fn + F11
+           { 0x07,    0,    0,    0,    0 },    // Fn + F12
+
+           { 0x99,    0,    0,    0,    0 },
        };
 
        unsigned short int i = 0;
@@ -476,9 +492,30 @@ ps2DriverTest_printScancodeType2 ( uint8_t scancode )
  
        if ( keymap_it[i].scancode != 0x99 )
        {
+            /*
+            .--------------------------------------------------------------------.
+            |                 Codifica SCANCODE -> ASCII ESTESO                  |
+            +--------------------------------------------------------------------+
+            |                                                                    |
+            |  shift  capslock  alt  altgr  colonna                              |
+            |  ----------------------------------------------------------------  |
+            |      0         0    0      0  .normal                              |
+            |      1         0    0      0  .shift                               |
+            |      0         1    0      0  isalpha->.shift | !isalpha->.normal  |
+            |      1         1    0      0  .shift                               | 
+            |      0         0    0      1  .altgr                               |
+            |      1         0    0      1  .shiftAltgr                          |
+            |      0         1    0      1  ??               *NON GESTITO*       |
+            |      1         1    0      1  ??               *NON GESTITO*       | 
+            |                                                                    |
+            '--------------------------------------------------------------------' */
             if ( shift_left == 0 && shift_right == 0   && capslock == 0 && altgr == 0 )
                  if ( keymap_it[i].normal != 0 )  
                       printf("%c", keymap_it[i].normal);
+
+            if ((shift_left == 1 || shift_right == 1 ) && capslock == 0 && altgr == 0 )
+                 if ( keymap_it[i].shift != 0 )
+                      printf("%c", keymap_it[i].shift);
 
             if ((shift_left == 0 && shift_right == 0 ) && capslock == 1 && altgr == 0 )
             {
@@ -494,17 +531,13 @@ ps2DriverTest_printScancodeType2 ( uint8_t scancode )
                  }
             }
 
+            if ((shift_left == 1 || shift_right == 1 ) && capslock == 1 && altgr == 0 )
+                 if ( keymap_it[i].shift != 0 )
+                      printf("%c", keymap_it[i].shift);
+
             if ((shift_left == 0 && shift_right == 0 ) && capslock == 0 && altgr == 1 )
                  if ( keymap_it[i].altgr != 0 ) 
                       printf("%c", keymap_it[i].altgr);
-
-            if ((shift_left == 1 || shift_right == 1 ) && capslock == 0 && altgr == 0 )
-                 if ( keymap_it[i].shift != 0 ) 
-                      printf("%c", keymap_it[i].shift);
-
-            if ((shift_left == 1 || shift_right == 1 ) && capslock == 1 && altgr == 0 )
-                 if ( keymap_it[i].shift != 0 ) 
-                      printf("%c", keymap_it[i].shift);
 
             if ((shift_left == 1 || shift_right == 1 ) && capslock == 0 && altgr == 1 )
                  if ( keymap_it[i].shiftAltgr != 0 ) 
@@ -512,8 +545,21 @@ ps2DriverTest_printScancodeType2 ( uint8_t scancode )
        }
        else
        {
+            // scancode non gestito
             printf("[%x]", scancode);
        } 
+
+//-------------------------------------------
+
+       // LEFT 
+       if ( scancode == 0x6B )
+            vga_console_CursorLeftPosition();
+
+       if ( scancode == 0x74 )
+            vga_console_CursorRightPosition();
+
+//-------------------------------------------
+
 }
 
 
