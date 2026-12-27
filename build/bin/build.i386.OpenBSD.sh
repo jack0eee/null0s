@@ -7,13 +7,15 @@
 #    |
 #    '--- libc.c  
 #           \
-#           '--- vga.c 
+#           '--- console 
 #                 \
-#                 '--- <ARCH>                   X 
-#                        \                      |
-#                        '--- device_io.c       |  strato hardware
-#                                \              |
-#                                '--- io.c      X 
+#                 '--- vga.c 
+#                       \
+#                        '--- <ARCH>                   X 
+#                               \                      |
+#                               '--- device_io.c       |  strato hardware
+#                                       \              |
+#                                       '--- io.c      X 
 #
 #
 #
@@ -75,15 +77,16 @@ find $PATH_SOURCE -name "*.$ARCH.o" -exec rm {} +
 #| boot.s | 
 #|        '-------------------------------------.
 #|                                              |
+#| Il bootloader esegue il codice boot, che a   |
+#| sua volta avvia il kernel.                   |
 #|                                              |
-#|                                              |
+#| Dipendenze : nessuna.                        |
 #|                                              |
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_BOOT/boot.$ARCH.s -> .object/boot.$ARCH.o"
 $CC $AFLAGS \
    -c $PATH_SOURCE_BOOT/boot.$ARCH.s \
    -o $PATH_SOURCE_BOOT/.object/boot.$ARCH.o
-
 
 
 #==============| Kernel / Drivers |==============
@@ -111,7 +114,7 @@ $CC $CFLAGS \
 #| Libreria di base dei driver. Si occupano     |
 #| anche all'hardware tramite la libreria io.   |
 #|                                              |
-#| Dipendenze : io.o                            |
+#| Dipendenze : drivers/base/io.o               |
 #|                                              |
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_KERNEL/drivers/base/device_io.c -> .object/device_io.$ARCH.o"
@@ -126,7 +129,7 @@ $CC $CFLAGS \
 #| Implementa il driver VGA, ossia una          |
 #| collezione di funzioni                       |
 #|                                              |
-#| Dipendenze : device_io.o                     |
+#| Dipendenze : drivers/base/device_io.o        |
 #|                                              | 
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_KERNEL/drivers/video/vga/lib/vga.c -> .object/vga.$ARCH.o"
@@ -142,7 +145,7 @@ $CC $CFLAGS \
 #| Implementa il driver PS2, ossia una          |
 #| collezione di funzioni                       |
 #|                                              |
-#| Dipendenze : device_io.o                     |
+#| Dipendenze : drivers/base/device_io.o        |
 #|                                              |
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_KERNEL/drivers/keyboard/ps2/ps2.c -> .object/ps2.$ARCH.o"
@@ -159,7 +162,7 @@ $CC $CFLAGS \
 #| collezione di funzioni per leggere e         |
 #| l'orologio hardware.                         |
 #|                                              |
-#| Dipendenze : device_io.o                     |
+#| Dipendenze : drivers/base/device_io.o        |
 #|                                              |
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_KERNEL/drivers/clock/rtc/rtc.c -> .object/rtc.$ARCH.o"
@@ -168,6 +171,46 @@ $CC $CFLAGS \
    -c $PATH_SOURCE_KERNEL/drivers/clock/rtc/rtc.c \
    -o $PATH_SOURCE_KERNEL/drivers/clock/rtc/.object/rtc.$ARCH.o
 
+
+#=================| subsystems |=================
+
+#.---------------------------------.
+#| subsystems -> console/console.o |
+#|                                 '------------.
+#|                                              |
+#| Implementa il subsystem console              |
+#|                                              |
+#|                                              |
+#|                                              |
+#| Dipendenze : driver/video/vga/vga.o          |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_KERNEL/subsystems/console/console.c -> .object/console.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+   -I $PATH_SOURCE_KERNEL/subsystems/console \
+   -c $PATH_SOURCE_KERNEL/subsystems/console/console.c \
+   -o $PATH_SOURCE_KERNEL/subsystems/console/.object/console.$ARCH.o
+
+#.---------------------------------.
+#| subsystems -> input/keyboard.o  |
+#|                                 '------------.
+#|                                              |
+#| Implementa il subsystem keyboard             |
+#|                                              |
+#|                                              |
+#|                                              |
+#| Dipendenze : drivers/keyboard/ps2/ps2.o      |
+#|              subsystems/console/console.o    |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_KERNEL/subsystems/input/keyboard.c -> .object/keyboard.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
+   -I $PATH_SOURCE_KERNEL/subsystems/console \
+   -I $PATH_SOURCE_KERNEL/subsystems/input \
+   -c $PATH_SOURCE_KERNEL/subsystems/input/keyboard.c \
+   -o $PATH_SOURCE_KERNEL/subsystems/input/.object/keyboard.$ARCH.o
 
 
 #===============| libc / ANSI C99 |==============
@@ -235,7 +278,7 @@ $CC $CFLAGS \
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_LIBC/ansi/stdio.c -> .object/stdio.$ARCH.o"
 $CC $CFLAGS \
-   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+   -I $PATH_SOURCE_KERNEL/subsystems/console \
    -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_LIBC/ansi/stdio.c \
@@ -250,19 +293,16 @@ $CC $CFLAGS \
 #|                     '------------------------.
 #|                                              |
 #| Applicazione Fake per verificare alcune      |
-#| funzioni dal kernel (barmetal) del driver    |
-#| VGA, in particolare la putchar(c), ossia la  |
-#| visualizzazione di un carattere a video.     | 
+#| funzioni dal kernel (barmetal) del subsystem |
+#| console, in particolare la putchar(c), ossia |
+#| la visualizzazione di un carattere a video.  | 
 #|                                              |
-#| Dipendenze : kernel/drivers/video/vga e      |
-#|              libc/ansi                       |
+#| Dipendenze : kernel/subsystems/console       |
 #|                                              |
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_APPL/gameOfLife/gameOfLife.c -> .object/gameOfLife.$ARCH.o"
 $CC $CFLAGS \
-   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
-   -I $PATH_SOURCE_LIBC/ansi/include \
+   -I $PATH_SOURCE_KERNEL/subsystems/console \
    -c $PATH_SOURCE_APPL/gameOfLife/gameOfLife.c \
    -o $PATH_SOURCE_APPL/gameOfLife/.object/gameOfLife.$ARCH.o
 
@@ -280,8 +320,6 @@ $CC $CFLAGS \
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.c -> .object/printIntSizeof.$ARCH.o"
 $CC $CFLAGS \
-   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_APPL/printIntSizeof/printIntSizeof.c \
    -o $PATH_SOURCE_APPL/printIntSizeof/.object/printIntSizeof.$ARCH.o
@@ -302,8 +340,6 @@ $CC $CFLAGS \
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_APPL/printInfoMultibootv1/printInfoMultibootv1.c -> .object/printInfomultibootv1.$ARCH.o"
 $CC $CFLAGS \
-   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
    -I $PATH_SOURCE_KERNEL/include \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_APPL/printInfoMultibootv1/printInfoMultibootv1.c \
@@ -322,8 +358,6 @@ $CC $CFLAGS \
 echo "$CC $PATH_SOURCE_APPL/vgaDriverTest/vgaDriverTest.c -> .object/vgaDriverTest.$ARCH.o"
 $CC $CFLAGS \
    -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
-   -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_APPL/vgaDriverTest/vgaDriverTest.c \
    -o $PATH_SOURCE_APPL/vgaDriverTest/.object/vgaDriverTest.$ARCH.o
 
@@ -339,7 +373,6 @@ $CC $CFLAGS \
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_APPL/ps2DriverTest/ps2DriverTest.c -> .object/ps2DriverTest.$ARCH.o"
 $CC $CFLAGS \
-   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
    -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_APPL/ps2DriverTest/ps2DriverTest.c \
@@ -358,14 +391,44 @@ $CC $CFLAGS \
 #'----------------------------------------------'
 echo "$CC $PATH_SOURCE_APPL/rtcDriverTest/rtcDriverTest.c -> .object/rtcDriverTest.$ARCH.o"
 $CC $CFLAGS \
-   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
    -I $PATH_SOURCE_KERNEL/drivers/clock/rtc \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_APPL/rtcDriverTest/rtcDriverTest.c \
    -o $PATH_SOURCE_APPL/rtcDriverTest/.object/rtcDriverTest.$ARCH.o
 
+#.-------------------------------.
+#| APPLFake/subsystemConsoleTest |
+#|                               '--------------.
+#|                                              |
+#| Applicazione Fake per effettuare il test     |
+#| delle funzioni del subsystem Console.        |
+#|                                              |
+#| Dipendenze : subsystems/console/console.o    |
+#|                                              |
+#'----------------------------------------------'
+echo "$CC $PATH_SOURCE_APPL/subsystemConsoleTest/subsystemConsoleTest.c -> .object/subsystemConsoleTest.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/subsystems/console \
+   -c $PATH_SOURCE_APPL/subsystemConsoleTest/subsystemConsoleTest.c \
+   -o $PATH_SOURCE_APPL/subsystemConsoleTest/.object/subsystemConsoleTest.$ARCH.o
 
+#.--------------------------------.
+#| APPLFake/subsystemKeyboardTest |
+#|                                '------------------.
+#|                                                   |
+#| Applicazione Fake per effettuare il test          |
+#| delle funzioni del subsystem Keyboard.            |
+#|                                                   |
+#| Dipendenze : subsystems/input/keyboard/keyboard.o |
+#|              subsystems/console/console.o         |
+#|                                                   |
+#'---------------------------------------------------'
+echo "$CC $PATH_SOURCE_APPL/subsystemKeyboardTest/subsystemKeyboardTest.c -> .object/subsystemKeyboardTest.$ARCH.o"
+$CC $CFLAGS \
+   -I $PATH_SOURCE_KERNEL/subsystems/console \
+   -I $PATH_SOURCE_KERNEL/subsystems/input \
+   -c $PATH_SOURCE_APPL/subsystemKeyboardTest/subsystemKeyboardTest.c \
+   -o $PATH_SOURCE_APPL/subsystemKeyboardTest/.object/subsystemKeyboardTest.$ARCH.o
 
 #==============| Kernel / Syscall |==============
 
@@ -382,7 +445,7 @@ $CC $CFLAGS \
 #'----------------------------------------------'
 #echo "$CC $PATH_SOURCE_KERNEL/libk/libk.c -> .object/libk.$ARCH.o"
 #$CC $CFLAGS \
-#   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
+#   -I $PATH_SOURCE_KERNEL/subsystems/console \
 #   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \  
 #   -I $PATH_SOURCE_KERNEL/libk \
 #   -c $PATH_SOURCE_KERNEL/libk/libk.c \
@@ -408,15 +471,15 @@ $CC $CFLAGS \
    -I $PATH_SOURCE_APPL/vgaDriverTest \
    -I $PATH_SOURCE_APPL/ps2DriverTest \
    -I $PATH_SOURCE_APPL/rtcDriverTest \
+   -I $PATH_SOURCE_APPL/subsystemConsoleTest \
+   -I $PATH_SOURCE_APPL/subsystemKeyboardTest \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -I $PATH_SOURCE_LIBC/posix/include \
-   -I $PATH_SOURCE_KERNEL/drivers/video/vga \
-   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
+   -I $PATH_SOURCE_KERNEL/subsystems/console \
+   -I $PATH_SOURCE_KERNEL/subsystems/input/keyboard \
    -I $PATH_SOURCE_KERNEL/include \
    -c $PATH_SOURCE_KERNEL/kernel.c \
    -o $PATH_SOURCE_KERNEL/.object/kernel.$ARCH.o 
-
-
 
 
 #===============| Kernel / Link |================
@@ -428,19 +491,31 @@ $CC $CFLAGS \
 #|                                              |
 #'----------------------------------------------'
 echo "link $PATH_SOURCE/null0s.$ARCH.bin <- "\
+\
      "boot/arch/$ARCH/.object/boot.$ARCH.o,"\
-     "libc/.object/libc.$ARCH.o,"\
+\
+     "libc/ansi/.object/ctype.$ARCH.o,"\
+     "libc/ansi/.object/string.$ARCH.o,"\
+     "libc/ansi/.object/stdlib.$ARCH.o,"\
+     "libc/ansi/.object/stdio.$ARCH.o,"\
+\
      "appl/gameOfLife/.object/gameOfLife.$ARCH.o,"\
      "appl/printIntSizeof/.object/printIntSizeof.$ARCH.o,"\
      "appl/printInfoMultibootv1/.object/printInfoMultibootv1.$ARCH.o,"\
      "appl/vgaDriverTest/.object/vgaDriverTest.$ARCH.o,"\
      "appl/rtcDriverTest/.object/rtcDriverTest.$ARCH.o, "\
+     "appl/subsystemConsoleTest/.object/subsystemConsoleTest.$ARCH.o, "\
+\
      "kernel/.object/kernel.$ARCH.o,"\
+\
      "kernel/drivers/base/.object/io.$ARCH.o,"\
      "kernel/drivers/base/.object/device_io.$ARCH.o,"\
-     "kernel/drivers/video/vga/.object/vga.$ARCH.o"\
-     "kernel/drivers/keyboard/ps2/object/ps2.$ARCH.o" \
-     "kernel/drivers/clock/rtc/.object/rtc.$ARCH.o"
+     "kernel/drivers/video/vga/.object/vga.$ARCH.o,"\
+     "kernel/drivers/keyboard/ps2/object/ps2.$ARCH.o," \
+     "kernel/drivers/clock/rtc/.object/rtc.$ARCH.o," \
+\
+     "kernel/subsystems/console/.object/console.$ARCH.o," \
+     "kernel/subsystems/input/.object/keyboard.$ARCH.o" 
 
 $CC $opz \
    -no-pie \
@@ -448,25 +523,32 @@ $CC $opz \
    -Wl,-T,$PATH_SOURCE_KERNEL/linker.$ARCH.ld \
    -Wl,-z,notext \
    -o $PATH_SOURCE_KERNEL/null0s.$ARCH.bin \
+\
       $PATH_SOURCE_BOOT/.object/boot.$ARCH.o \
+\
       $PATH_SOURCE_LIBC/ansi/.object/ctype.$ARCH.o \
       $PATH_SOURCE_LIBC/ansi/.object/string.$ARCH.o \
       $PATH_SOURCE_LIBC/ansi/.object/stdlib.$ARCH.o \
       $PATH_SOURCE_LIBC/ansi/.object/stdio.$ARCH.o \
+\
       $PATH_SOURCE_APPL/gameOfLife/.object/gameOfLife.$ARCH.o \
       $PATH_SOURCE_APPL/printIntSizeof/.object/printIntSizeof.$ARCH.o \
       $PATH_SOURCE_APPL/printInfoMultibootv1/.object/printInfoMultibootv1.$ARCH.o \
       $PATH_SOURCE_APPL/vgaDriverTest/.object/vgaDriverTest.$ARCH.o \
       $PATH_SOURCE_APPL/ps2DriverTest/.object/ps2DriverTest.$ARCH.o \
       $PATH_SOURCE_APPL/rtcDriverTest/.object/rtcDriverTest.$ARCH.o \
+      $PATH_SOURCE_APPL/subsystemConsoleTest/.object/subsystemConsoleTest.$ARCH.o \
+      $PATH_SOURCE_APPL/subsystemKeyboardTest/.object/subsystemKeyboardTest.$ARCH.o \
+\
       $PATH_SOURCE_KERNEL/.object/kernel.$ARCH.o \
+\
       $PATH_SOURCE_KERNEL/drivers/base/.object/io.$ARCH.o \
       $PATH_SOURCE_KERNEL/drivers/base/.object/device_io.$ARCH.o \
       $PATH_SOURCE_KERNEL/drivers/video/vga/.object/vga.$ARCH.o \
       $PATH_SOURCE_KERNEL/drivers/keyboard/ps2/.object/ps2.$ARCH.o \
-      $PATH_SOURCE_KERNEL/drivers/clock/rtc/.object/rtc.$ARCH.o
-
-
+      $PATH_SOURCE_KERNEL/drivers/clock/rtc/.object/rtc.$ARCH.o \
+      $PATH_SOURCE_KERNEL/subsystems/console/.object/console.$ARCH.o \
+      $PATH_SOURCE_KERNEL/subsystems/input/.object/keyboard.$ARCH.o
 
 #================| Kernel /Create  ISO |================
 

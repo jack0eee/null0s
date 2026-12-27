@@ -72,7 +72,6 @@ controllerPS2_getConfigurationControl();
 unsigned short int
 controllerPS2_setConfigurationControl ( unsigned short int configurationControl ) ;
 
-
 /*
 .--------------------------------------------------------------.
 | controllerPS2_translationScancodeDisable                     |
@@ -85,7 +84,6 @@ controllerPS2_setConfigurationControl ( unsigned short int configurationControl 
 '--------------------------------------------------------------' */
 unsigned short int
 controllerPS2_translationScancodeDisable( unsigned short int configurationControl ) ;
-
 
 /*
 .--------------------------------------------------------------.
@@ -100,51 +98,40 @@ controllerPS2_translationScancodeDisable( unsigned short int configurationContro
 unsigned short int
 controllerPS2_translationScancodeEnable( unsigned short int configurationControl ) ;
 
-
 /*
-.----------------------------------------------------------------.
-| keyboardPS2_getTypeScancode                                    |
-+----------------------------------------------------------------+
-| Legge il Set Scancode utilizzato dalla tastiera. Esistono 3    |
-| Set di Scancode : 1, 2 e 3. Il comando da inviare alla         |
-| tastiera e' "F000", ma va inviato un byte per volta, solo      |
-| quando la coda di input del controller e' vuota, quindi quando |
-| questo e' disponibile. Per verificare tale disponibilita' e'   |
-| necessario leggere il suo STATUS. Dopo aver inviato un byte al |
-| controller e' necessario attendere l'ACK con l'esito, ossia se |
-| l'invio e' stato realmente ricevuto dalla tastiera. Inviati i  |
-| 2 byte, quindi il comando "F000" e' necessario aspettare       |
-| fintanto non arrivi un byte sulla coda di output. Dopodiche'   |
-| puo' essere letto. Il valore previsto e' : 1, 2 o 3. Se arriva |
-| un altro valore e' un errore (set scancode sconosciuto).       |
-| Ricapitolando la procedura :                                   |
-|  1) Attesa di avere la coda di input del controller vuota      |
-|  2) Invio sulla coda di input del controller di "F0"           |
-|  3) Attesa che la coda di output sia piena (arrivato ack)      |
-|  4) Verifica ack (positivo).                                   |
-|  5) Attesa di avere la cosa di inpit del controller vuota      |
-|  6) Invio sulla coda di input del controller di "00"           |
-|  7) Attesa che la coda di output sia piena (arrivato ack)      |
-|  8) Verifica ack (positivo).                                   |
-|  9) Attesa che la cosa di output sia piena (arrivata risposta) |
-| 10) Lettura e verifica risposta.                               |
-'----------------------------------------------------------------' */
+.--------------------------------------------------------.
+| Restituisce lo typeScanCode restituito dalla Tastiera. |
+'--------------------------------------------------------' */
 unsigned short int
 keyboardPS2_getTypeScancode();
 
+/*
+.------------------------------------------------------------.
+| Indica alla Tastiera quale typeScanCode dovra' utilizzare. |
+'------------------------------------------------------------' */
 unsigned short int
 keyboardPS2_setTypeScancode( unsigned short int typeScancode );
 
+/*
+.------------------------------------------.
+| Invia un Categoria e Comando da eseguire |
+'------------------------------------------' */
 unsigned short int
-keyboardPS2_sendCommand ( unsigned short int comandoParte1, unsigned short int comandoParte2 );
+keyboardPS2_sendRequest ( unsigned short int categoriaComando, unsigned short int comando );
 
 /*
-.----------------------------------------------------.
-| Rimane in ascolto che venga pigiato un tasto della |
-| della tastiera PS/2, e ne restuisce lo scancode.   |
-'----------------------------------------------------' */
+.-----------------------------------------------------------------.
+| restituisce lo scancode del primo tasto pigiato sulla Tastiera. |
+'-----------------------------------------------------------------' */
 unsigned short int 
 keyboardPS2_getScancode();
+
+/*
+.---------------------------------------------------------------------------------.
+| Inizializzazione della tastiera/controller, indispensabile per usare il driver. |
+'---------------------------------------------------------------------------------' */
+void
+keyboardPS2_init ( void );
 
 #endif
 

@@ -7,16 +7,6 @@
 #include "stddef.h" //?????????????????
 #include "stdarg.h" //?????????????????
 
-/*
-.--------------------------------------------------------.
-| Attenzione! Queste include non si riferiscono a LIBC   |
-| ma direttamente a driversi a periferiche. In futuro    |
-| si accedera' ai driver tramite le syscall del kernel   |
-'--------------------------------------------------------' */
-#include "vga.h" 
-#include "ps2.h"
-
-
 
 /* Struttura FILE - Mantenere lo stato di uno stream | Dichiarazione didattica */
 

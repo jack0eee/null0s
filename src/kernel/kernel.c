@@ -20,6 +20,15 @@
 #include "vgaDriverTest.h"
 #include "ps2DriverTest.h"
 #include "rtcDriverTest.h"
+#include "subsystemConsoleTest.h"
+#include "subsystemKeyboardTest.h"
+
+/*
+.------------.
+| subsystems |
+'------------' */
+#include "console.h"
+
 
 /*
 #include "multiboot.h" */
@@ -35,15 +44,19 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
      .----------------------------------------.
      | Inizializzazione struttura Console VGA |
      '----------------------------------------' */
-     vga_console_Init();
+     console_Init();
 
      /*
      .------------------------------------------.
      |              Banner null0s               |
      '------------------------------------------' */
-     printf("%s", banner);
+     printf("%s\n", banner);
 
-     printf("VGA init... [OK]");
+     printf("Console VGA                    [OK]\n");
+     printf("keyboard PS/2                  [OK]\n");
+     printf("Clock Hardware RTC             [OK]\n\n");
+
+     printf("The System is READY\n");
 
      /*
      .---------------------------------------------------------.
@@ -55,9 +68,9 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
      |  4) printIntSizeof                                      | 
      |  5) ps2DriverTest                                       |
      |  6) rtcDriverTest                                       |
+     |  7) consoleSubsystemTest                                |
+     |  8) keyboardSubsystemTest                               |
      '---------------------------------------------------------' *//*
-     uint8_t idApplication ;
-
      printf ("\n\n\n");
      printf ("+-------------------------------------------------------------+\n");
      printf ("|                 Internal Test Application                   |\n");
@@ -67,11 +80,12 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
      printf ("[3] gameOfLife\n");                           
      printf ("[4] printIntSizeof\n");                        
      printf ("[5] ps2DriverTest\n");                        
-     printf ("[6] rtcDriverTest\n\n");                        
-
+     printf ("[6] rtcDriverTest\n");                        
+     printf ("[7] consoleSubsystemTest\n");
+     printf ("[8] keyboardSubsystemTest\n\n");
      printf ("Scegli un'applicazione : ");
 
-     idApplication = getchar() ;
+     uint8_t idApplication = getchar() ;
 
      printf ("%d", idApplication);
 
@@ -83,10 +97,17 @@ void kmain(uint32_t magic, uint32_t mbi_addr)
         case 4  : printIntSizeof();                       break;
         case 5  : ps2DriverTest();                        break;
         case 6  : rtcDriverTest();                        break;
+        case 7  : consoleSubsystemTest();                 break;
+        case 8  : keyboardSubsystemTest();                break;
         default : printf("no application.");
      }
 */
-        ps2DriverTest();
+
+//      gameOfLife();
+//      vgaDriverTest();
+//      ps2DriverTest();
+//     consoleSubsystemTest();
+     keyboardSubsystemTest();
 
 
      for (;;)

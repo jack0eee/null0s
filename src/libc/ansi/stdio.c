@@ -39,6 +39,15 @@
 '--------' */
 // #include "libk.h"
 
+/*
+.--------------------------------------------------------.
+| Attenzione! Queste include non si riferiscono a LIBC   |
+| ma direttamente a driver di periferiche. In futuro     |
+| si accedera' ai driver tramite le syscall del kernel   |
+'--------------------------------------------------------' */
+#include "console.h"
+#include "ps2.h"
+
 
 /* =============== STDIO | ANSI ================= */
 
@@ -100,7 +109,7 @@ putc ( int c, FILE *stream )
 int 
 putchar ( int c )
 {
-     vga_console_putchar(c);
+     console_putchar(c);
 
      return 0;
 }

@@ -30,6 +30,8 @@
 |                                           | rilasciato) restituendo lo scancode del   |
 |                                           | tasto. Il codice di scancode puo' essere  |
 |                                           | di tipo: 1, 2, oppure 3.                  |
+|                                           |                                           |
+|  keyboardPS2_init ()                      | Inizializza il driver PS2.                |
 |                                                                                       |
 '---------------------------------------------------------------------------------------' */
 
@@ -286,17 +288,24 @@ controllerPS2_translationScancodeEnable( unsigned short int configurationControl
 | fintanto non arrivi un byte sulla coda di output. Dopodiche'   |
 | puo' essere letto. Il valore previsto e' : 1, 2 o 3. Se arriva |
 | un altro valore e' un errore (set scancode sconosciuto).       |
-| Ricapitolando la procedura :                                   |
-|  1) Attesa di avere la coda di input del controller vuota      |
-|  2) Invio sulla coda di input del controller di "F0"           |
-|  3) Attesa che la coda di output sia piena (arrivato ack)      |
-|  4) Verifica ack (positivo).                                   |
-|  5) Attesa di avere la cosa di inpit del controller vuota      |
-|  6) Invio sulla coda di input del controller di "00"           |
-|  7) Attesa che la coda di output sia piena (arrivato ack)      |
-|  8) Verifica ack (positivo).                                   |
-|  9) Attesa che la cosa di output sia piena (arrivata risposta) |
-| 10) Lettura e verifica risposta.                               | 
+| Quindi, ricapitolando :                                        |
+|                                                                |
+| >> PASSO 1 | Invio Categoria Richiesta (TypeScancode == "f0")  |
+| 1) Attende disponibilita' controller (QUEUE di INPUT vuota)    |
+| 2) Invio al controller (QUEUE di INPUT) la "F0" (TypeScancode) |
+| 3) Attende ACK di ricezione (QUEUE di OUTPUT piena)            |
+| 4) Verifica ACK (positivo), altrimenti INTERROMPI|RETRY        |
+|                                                                |
+| >> PASSO 2 | Invio Richiesta pe Categoria (Get == "00")        |
+| 1) Attende disponibilita' controller (QUEUE di INPUT vuota)    |
+| 2) Invio al controller (QUEUE di INPUT) la "00" (Get)          |
+| 3) Attende ACK di ricezione (QUEUE di OUTPUT piena)            |
+| 4) Verifica ACK (positivo), altrimenti INTERROMPI|RETRY        |
+|                                                                |
+| >> PASSO 3 | Ricezione Response Applicativa (TypeScancode)     |
+| 1) Attende che arrivi qualcosa (QUEUE di OUTPUT piena)         |
+| 2) Lettura e Verifica della Response.                          | 
+|                                                                |
 '----------------------------------------------------------------' */
 unsigned short int
 keyboardPS2_getTypeScancode()
@@ -313,9 +322,9 @@ keyboardPS2_getTypeScancode()
      | Invia il comando 0xf000 alla tastiera PS2 per    | 
      | richiedere lo scancode type che sta utilizzando. |
      '--------------------------------------------------' */ 
-     unsigned short int response = keyboardPS2_sendCommand ( 0xf0, 0x00 ) ;
-     if ( response != PS2_ACK ) 
-            return response ;
+     unsigned short int ack = keyboardPS2_sendRequest ( 0xf0, 0x00 ) ;
+     if ( ack != PS2_ACK ) 
+            return ack ;
 
      /*
      .---------------------------------------------------------------------------------.
@@ -334,74 +343,86 @@ keyboardPS2_getTypeScancode()
      return typeScancode ;
 }
 
-
+/*
+.----------------------------------------------------------------.
+| keyboardPS2_getTypeScancode                                    |
++----------------------------------------------------------------+
+| Setta il Set Scancode che la tastiera dovra' utilizzare        |
+| tra : 1, 2 e 3. I comandi da inviare alla tastiera potranno    |
+| essere "F000", "F002" o "F003". Inviando un byte per volta,    |
+| quando la coda di input del controller e' vuota, quindi quando |
+| questo e' disponibile. Per verificare tale disponibilita' e'   |
+| necessario leggere il suo STATUS. Dopo aver inviato un byte al |
+| controller e' necessario attendere l'ACK con l'esito, ossia se |
+| l'invio e' stato realmente ricevuto dalla tastiera. Inviati i  |
+| 2 byte, quindi il comando "F0XX" la procedura e' considerata   |
+| conclusa. Quindi, ricapitolando :                              |
+|                                                                |
+| >> PASSO 1 | Invio Categoria Richiesta (TypeScancode == "f0")  |
+| 1) Attende disponibilita' controller (QUEUE di INPUT vuota)    |
+| 2) Invio al controller (QUEUE di INPUT) la "F0" (TypeScancode) |
+| 3) Attende ACK di ricezione (QUEUE di OUTPUT piena)            |
+| 4) Verifica ACK (positivo), altrimenti INTERROMPI|RETRY        |
+|                                                                |
+| >> PASSO 2 | Invio Richiesta per TypeScancode (Set="01|02|03") |
+| 1) Attende disponibilita' controller (QUEUE di INPUT vuota)    |
+| 2) Invio al controller (QUEUE di INPUT) la "01|02|03" (Set)    |
+| 3) Attende ACK di ricezione (QUEUE di OUTPUT piena)            |
+| 4) Verifica ACK (positivo), altrimenti INTERROMPI|RETRY        |
+|                                                                |
+'----------------------------------------------------------------' */
 unsigned short int
 keyboardPS2_setTypeScancode( unsigned short int typeScancode )
 {
-     unsigned short int response = 0 ;
+     unsigned short int ack = 0 ;
      switch ( typeScancode )
      {
-         case 1  : response = keyboardPS2_sendCommand ( 0xf0, 0x01 ) ; break;
-         case 2  : response = keyboardPS2_sendCommand ( 0xf0, 0x02 ) ; break;
-         case 3  : response = keyboardPS2_sendCommand ( 0xf0, 0x03 ) ; break;
+         case 1  : ack = keyboardPS2_sendRequest ( 0xf0, 0x01 ) ; break;
+         case 2  : ack = keyboardPS2_sendRequest ( 0xf0, 0x02 ) ; break;
+         case 3  : ack = keyboardPS2_sendRequest ( 0xf0, 0x03 ) ; break;
      } 
  
-     return response ;
+     return ack ;
 }
 
 
+/*
+.----------------------------------------------------------------.
+| keyboardPS2_sendRequest                                        |
++----------------------------------------------------------------+
+| Il controller fa da intermediario tra il driver e la tastiera  |
+| quando si vuole mandare a questa alcuni comandi come quelli di |
+| lettura o di settaggio del TypeScancode da utilizzare.         |
+| In tal caso e' necessario inviare la categoria del comando     |
+| al controller (ad esempio "f0" per categoria typeScancode)     |
+| sulla propria QUEUE di INPUT qando questa risultera' vuota,    |
+| che vuol dire che il controller e' disponibile, e poi          |
+| attendere l'ack, con cui il controllo ci segnala che ha        | 
+| recapitato correttamente alla tastiera' oppure non ci e'       |
+| riuscito per un errore grave, o semplicemente ci chiede di     |
+| rimandare nuovamente la richiesta.                             |
+| Se l'ack e' positivo possiamo inviare anche il comando, per    |
+| quella categoria, con il solito procedimento descritto.        |
+| Questa e' una funzione interna al driver utilizzata dalle API: |
+| keyboardPS2_getTypeScancode | Dammi il Type Scancode attuale   | 
+| keyboardPS2_setTypeScancode | Usa il Typescancode 1|2|3.       |
+|                                                                |
+| TODO : Gestire i vari ACK ritornati, tra cui il RequestRESEND. |
+|                                                                |
+'----------------------------------------------------------------' */
 unsigned short int
-keyboardPS2_sendCommand ( unsigned short int comandoParte1, unsigned short int comandoParte2 ) 
+keyboardPS2_sendRequest ( unsigned short int categoriaComando, unsigned short int comando ) 
 {
      device_t ps2_dev ;
 
      ps2_dev.type      = DEV_PMIO ;
      ps2_dev.port_base = 0        ;
 
-     unsigned short int response = 0 ;
+     unsigned short int ack = 0 ;
 
-     /*
-         PS2_STATUS_PORT. (0x64)
-         ========================
- 
-         Se vuoi leggere o scrivere su PS2_DATA_PORT (0x60), devi prima controllare
-         il PS2_COMMAND_PORT (0x64), per sapere se puoi, se devi aspettare o se
-         questo non e' possibile. 
-
-         Bit  Maschera  Significato
-         ---  --------  -----------------------------------------------------
-           0  0x01      Output Buffer Status [OBF] : vale 1 se c'e' un byte
-                        disponibile da leggere dalla porta PS2_DATA_PORT (0x60).
-                        Se aspetti una risposta devi attendere che questo
-                        bit si alzi [che valga 1]
-
-           1  0x02      Input Buffer Status [IBF] : vale 1 se il controller
-                        sta ancora elaborando un dato o un comando. Se vuoi 
-                        trasmettere qualcosa sulla PS2_DATA_PORT devi attendere 
-                        che questo bit si abbassi [che valga 0].
-
-           2  0x04      System Flag : Indica lo stato del flag di sistema, 
-                        normalmente impostato durante l'inizializzazione. 
-
-           3  0x08      Command Data : Indica se l'ultimo accesso in 
-                        scrittura e' stato un comando (1) o un dato (0).
-
-           4  0x10      Keyboard inhibit : Indica lo stato del segnale di 
-                        inibizione della tastiera.
-
-           5  0x20      Auxiliary Output Buffer Full : vale 1 se il byte 
-                        disponibile e' proveniente dal dispositivo, 
-                        ausiliario normalmente il mouse PS2.
-
-           6  0x40      Timeout. Si e' verificato un errore di timeout.
-
-           7  0x80      Parity Error. Si e' verificato un errore di parita'.
-         ---  --------  -----------------------------------------------------
-     */
- 
      /*
      .===========================================.
-     |       Invio primo byte del comando        |
+     |           Invio categoriaComando          |
      '===========================================' */
 
      /*
@@ -423,7 +444,7 @@ keyboardPS2_sendCommand ( unsigned short int comandoParte1, unsigned short int c
      .---------------------------------------------------------------.
      | Quando la periferica e' disponibile, solo allora gli invia F0 | 
      '---------------------------------------------------------------' */
-     device_write ( &ps2_dev, PS2_DATA_PORT, comandoParte1  ) ;
+     device_write ( &ps2_dev, PS2_DATA_PORT, categoriaComando ) ;
 
      /*
      .----------------------------------------------------------------------------.
@@ -443,21 +464,24 @@ keyboardPS2_sendCommand ( unsigned short int comandoParte1, unsigned short int c
      .-------------.
      | Legge l'ACK |
      '-------------' */
-     response = device_read(&ps2_dev, PS2_DATA_PORT) ;
+     ack = device_read(&ps2_dev, PS2_DATA_PORT) ;
 
      /*
-     .-------------------------------------------------------------------------------------------------------.
-     | Verifica l'ACK come conferma dell'avvenuta ricezione della primo byte del comando da parte del device |
-     | Il ritorno corretto e' "0xFA" (PS2_ACK), che in binario e' "11111010".                                | 
-     '-------------------------------------------------------------------------------------------------------' */
-     if (response != PS2_ACK)
-         return response;
+     .------------------------------------------------------.
+     | Verifica l'ACK come conferma dell'avvenuta ricezione |
+     | del primo byte del comando (categoria) da parte del  |
+     | device. Il ritorno corretto e' "0xFA" (PS2_ACK),     |
+     | che in binario e' "11111010", che significa          |
+     | "regolarmente ricevuto dalla keyboard".              | 
+     '------------------------------------------------------' */
+     if (ack != PS2_ACK)
+         return ack;
 
      
 
      /*
      .===========================================.
-     |      Invio secondo byte del comando       |
+     |               Invio Comando               |
      '===========================================' */
 
      /*
@@ -479,7 +503,7 @@ keyboardPS2_sendCommand ( unsigned short int comandoParte1, unsigned short int c
      .---------------------------------------------------------------.
      | Quando la periferica e' disponibile, solo allora gli invia 00 |
      '---------------------------------------------------------------' */
-     device_write ( &ps2_dev, PS2_DATA_PORT, comandoParte2  ) ;
+     device_write ( &ps2_dev, PS2_DATA_PORT, comando ) ;
 
      /*
      .----------------------------------------------------------------------------.
@@ -499,19 +523,29 @@ keyboardPS2_sendCommand ( unsigned short int comandoParte1, unsigned short int c
      .-------------.
      | Legge l'ACK |
      '-------------' */
-     response = device_read(&ps2_dev, PS2_DATA_PORT) ;
+     ack = device_read(&ps2_dev, PS2_DATA_PORT) ;
 
      /*
-     .-------------------------------------------------------------------------------------------------------.
-     | Verifica l'ACK come conferma dell'avvenuta ricezione della primo byte del comando da parte del device |
-     '-------------------------------------------------------------------------------------------------------' */
-     if (response != PS2_ACK)
-         return response;
+     .------------------------------------------------------.
+     | Verifica l'ACK come conferma dell'avvenuta ricezione |
+     | del secondo byte (comando) da parte del device.      |
+     '------------------------------------------------------' */
+     if (ack != PS2_ACK)
+         return ack;
 
-     return response ; 
+     return ack ; 
 }
 
 
+/*
+.----------------------------------------------------------------.
+| keyboardPS2_getScancode                                        |
++----------------------------------------------------------------+
+| Rimane in ascolto della QUEUE di OUTPUT fintanto non arriva    |
+| qualcosa, ossia lo scancode di un tasto premuto della          |
+| keyboard. Torna il primo scancode ricevuto.                    |   
+|                                                                |
+'----------------------------------------------------------------' */
 unsigned short int 
 keyboardPS2_getScancode() 
 {
@@ -536,6 +570,58 @@ keyboardPS2_getScancode()
 
      return ( scancode );
 }
+
+
+/*
+.----------------------------------------------------------------.
+| keyboardPS2_init                                               |
++----------------------------------------------------------------+
+| L'inizializzazione di un driver corrisponde alle operazioni    |
+| da svolgere, prima del suo utilizzo e solitamente una sola     |
+| volta per poterlo utilizzare. Si tratta dell'impostazione dei  |
+| parametri di default e delle operazioni di configurazione      |
+| periferica a cui il driver e' collegato. Nel caso del driver   |
+| PS2, le operazioni in questo caso previste sono :              |
+|                                                                |
+| 1) Disattivazione della funzione di traduzione del Type        |
+|    scancode da parte del controller. In alcuni casi tale       |
+|    funzione e' attiva, e quindi e' meglio disattivarla se non  |
+|    e' utile, ed recepire quello generato direttamente dalla    |
+|    tastiera. Nel mio caso specifico la funzionalita' era       |
+|    attiva e convertiva il typeScancode 2 della tastiera in     |
+|    typeScancode 1. Per disattivarlo, bisogna abbassare il      |
+|    bit 6 del configurationControl, quindi leggere il           |
+|    configurationControl (getConfigurationControl), abbassare   |
+|    il bit6 (traslationScancodeDisable) e poi passare al        |
+|    controller il nuovo configurationControl dicendogli di      |
+|    aggiornarlo (setConfigurationControl).                      |
+|                                                                |
+| 2) Chiedere alla keyboard di usare uno dei typeScancode        |
+|    normalmente supportati, tra 1, 2 o 3. (setTypeScancode).    |
+|    Nel mio caso ho scelto di supportare il 2.                  |
+|                                                                |
+'----------------------------------------------------------------' */
+void
+keyboardPS2_init ( void )
+{
+     /*
+     .--------------------------------------------------------.
+     | Disabilita la trascodifica del TypeCode del controller |
+     '--------------------------------------------------------' */
+     unsigned short int configurationControl ; 
+     configurationControl = controllerPS2_getConfigurationControl() ;
+     configurationControl = controllerPS2_translationScancodeDisable ( configurationControl ) ;
+     unsigned short int ret = controllerPS2_setConfigurationControl ( configurationControl ) ;
+
+     /*
+     .-------------------------------------------------------------------.
+     | Chiede alla tastiera di trasmettere lo scancode in codifica Type2 |
+     '-------------------------------------------------------------------' */
+     unsigned short int response = keyboardPS2_setTypeScancode(2);
+
+     return ;
+}
+
 
 // ====---- EOF 
 
