@@ -279,7 +279,7 @@ $CC $CFLAGS \
 echo "$CC $PATH_SOURCE_LIBC/ansi/stdio.c -> .object/stdio.$ARCH.o"
 $CC $CFLAGS \
    -I $PATH_SOURCE_KERNEL/subsystems/console \
-   -I $PATH_SOURCE_KERNEL/drivers/keyboard/ps2 \
+   -I $PATH_SOURCE_KERNEL/subsystems/input \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -c $PATH_SOURCE_LIBC/ansi/stdio.c \
    -o $PATH_SOURCE_LIBC/ansi/.object/stdio.$ARCH.o
@@ -476,7 +476,7 @@ $CC $CFLAGS \
    -I $PATH_SOURCE_LIBC/ansi/include \
    -I $PATH_SOURCE_LIBC/posix/include \
    -I $PATH_SOURCE_KERNEL/subsystems/console \
-   -I $PATH_SOURCE_KERNEL/subsystems/input/keyboard \
+   -I $PATH_SOURCE_KERNEL/subsystems/input \
    -I $PATH_SOURCE_KERNEL/include \
    -c $PATH_SOURCE_KERNEL/kernel.c \
    -o $PATH_SOURCE_KERNEL/.object/kernel.$ARCH.o 

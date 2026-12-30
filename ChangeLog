@@ -5,7 +5,7 @@ Questo documento conserva le modifiche effettuare, nelle varie versioni.
 
 
 -------------------------------------------------------------
-versione 0.2 pre-1 (30/11/2026)
+versione 0.2 pre-1 (30/12/2026)
 -------------------------------------------------------------
 
 * libc : 
@@ -26,6 +26,9 @@ versione 0.2 pre-1 (30/11/2026)
            | 10. stdarg.h      ?%     0%      0     |
            '----------------------------------------'
 
+           * +++add ctype.h 
+           * +++add getchar() (stdio.h)  30/12/2026
+
   [ POSIX ] sviluppo non iniziato [avanzamento 0%]
 
 
@@ -40,7 +43,15 @@ versione 0.2 pre-1 (30/11/2026)
            |  3. RTC          10%     0%     ?? (?) |
            '----------------------------------------'
 
+* subsystem : console, /input/keyboard 
 
+           .----------------------------------------.
+           |     subsystem    dev   test   func     |
+           +----------------------------------------+
+           |  1. console     100%     0%     ??     |
+           |  2. keyboard     70%     0%     ?? (?) |
+           |  3. time         10%     0%     ?? (?) |
+           '----------------------------------------'
 * kernel 
 
   Nessuna modifica funzionale.  
@@ -56,6 +67,8 @@ versione 0.2 pre-1 (30/11/2026)
   libc e drivers. Quindi vengono utilizzate solo per effettuare
   un TEST dell'attuale versione.
 
+   A Varie
+   -------
    1. GameOfLife             (ossia una versione C ANSI e compatibile con 
                              null0s 0.1 e 0.2 di "The Game Of Live" di 
                              Salvatore Sanfilippo (antirez). In realta'  
@@ -65,17 +78,27 @@ versione 0.2 pre-1 (30/11/2026)
                              di sleep non ancora implementata, temporaneamente
                              con una versione con conforme (ciclo a vuoto).
 
+   B Kernel/Boot[loader]
+   ---------------------
    2. printInfoMultibootv1   Visualizza le informazioni passate al kernel 
                              dal bootloader : magic e multiserver-v1
 
+   C LibC (Cornacchia) 
+   -------------------
    3. printIntSizeof         Visualizza le sizeof di tutti i tipi interi
+                             Utile per analisi di portabilita' dell'OS.
 
-   4. ps2DriverTest          Esempio di uso del driver.
+   B Driver 
+   --------
+   4. vgaDriverTest          Esempio di uso del driver.
+   5. ps2DriverTest          Esempio di uso del driver.
+   6. rtcDriverTest          Esempio di uso del driver.
 
-   5. rtcDriverTest          Esempio di uso del driver.
-
-   6. vgaDriverTest          Esempio di uso del driver.
-
+   C Subsystem
+   -----------
+   7. subsystemKeyboardTest  Esempio di uso del subsystem.
+   8. subsystemKeyboardTest  Esempio di uso del subsystem.
+   9. subsystemKeyboardTest  Esempio di uso del subsystem.
 
 
 -------------------------------------------------------------

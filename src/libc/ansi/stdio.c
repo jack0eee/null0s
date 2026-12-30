@@ -46,7 +46,7 @@
 | si accedera' ai driver tramite le syscall del kernel   |
 '--------------------------------------------------------' */
 #include "console.h"
-#include "ps2.h"
+#include "keyboard.h"
 
 
 /* =============== STDIO | ANSI ================= */
@@ -66,11 +66,11 @@ getc ( FILE *stream )
 int 
 getchar ( void )
 {
-    uint8_t scancode = 0 ;
+    uint8_t asciicode = 0 ;
 
-    scancode = keyboardPS2_getScancode();
+    asciicode = keyboard_getchar();
 
-    return scancode ;
+    return asciicode ;
 }
 
 /*

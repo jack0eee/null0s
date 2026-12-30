@@ -41,6 +41,10 @@ void keyboardSubsystemTest()
         '----------------------------------------------------------------------' */
         asciicode = keyboard_getchar();
 
+        /*
+        .-------------------------------------------.
+        | Va a capo e riscrivere il nome shell :P   |
+        '-------------------------------------------' */
         if (asciicode == '\n')
              keyboardSubsystemTestPuts("\nnullshell$ ");
  
